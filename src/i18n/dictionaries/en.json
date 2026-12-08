@@ -1,0 +1,11 @@
+{
+  "app": {
+    "name": "WorkerApp",
+    "tagline": "Chat with friends and community, in your language"
+  },
+  "home": {
+    "welcome": "Welcome",
+    "comingSoon": "The app is being built. Sign-in is coming soon.",
+    "changeLanguage": "Change language"
+  }
+}

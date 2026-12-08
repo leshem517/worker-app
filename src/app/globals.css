@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+/*
+  Right-to-left: the <html> tag gets dir="rtl" for Hebrew and dir="ltr" for
+  the other languages. Use logical classes (ms-, me-, ps-, pe-, start-, end-,
+  text-start) instead of left/right so layouts flip automatically.
+  Tailwind's rtl: and ltr: variants are available for special cases.
+*/
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --surface: #f1f5f4;
+  --muted: #52605d;
+  --line: #d4dcda;
+  --brand: #0f766e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0b1211;
+    --foreground: #ededed;
+    --surface: #17211f;
+    --muted: #a3b1ae;
+    --line: #2c3a37;
+    --brand: #14b8a6;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --font-sans: var(--font-latin), var(--font-hebrew), var(--font-devanagari),
+    var(--font-thai), var(--font-sinhala), system-ui, sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
