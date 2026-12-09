@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { io } from "next/cache";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { createClient } from "@/lib/supabase/server";
@@ -33,6 +34,9 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 }
 
 async function SignedInUser({ lang, t }: { lang: Locale; t: Dictionary["home"] }) {
+  // Supabase checks the clock when it reads the sign-in, so this part
+  // must run per request, not while pages are pre-built.
+  await io();
   const supabase = await createClient();
   const {
     data: { user },
