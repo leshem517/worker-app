@@ -1,12 +1,9 @@
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, isLocale, LOCALE_COOKIE, locales, type Locale } from "@/i18n/config";
 
-// Pick a language for someone who opened a link without one:
-// 1. the language they chose before (cookie), 2. their browser language, 3. English.
-function pickLocale(request: NextRequest): Locale {
-  const saved = request.cookies.get(LOCALE_COOKIE)?.value;
-  if (saved && isLocale(saved)) return saved;
-
+// Language from the browser settings, or English.
+function browserLocale(request: NextRequest): Locale {
   const header = request.headers.get("accept-language") ?? "";
   for (const part of header.split(",")) {
     const base = part.split(";")[0].trim().toLowerCase().split("-")[0];
@@ -15,27 +12,68 @@ function pickLocale(request: NextRequest): Locale {
   return defaultLocale;
 }
 
-export function proxy(request: NextRequest) {
+// Keeps the Supabase sign-in fresh on every page load
+// (see https://supabase.com/docs/guides/auth/server-side/nextjs).
+async function refreshSession(request: NextRequest) {
+  let response = NextResponse.next({ request });
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) =>
+            request.cookies.set(name, value),
+          );
+          response = NextResponse.next({ request });
+          cookiesToSet.forEach(({ name, value, options }) =>
+            response.cookies.set(name, value, options),
+          );
+        },
+      },
+    },
+  );
+
+  // Do not remove: this call refreshes an expiring sign-in.
+  await supabase.auth.getUser();
+  return response;
+}
+
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const current = locales.find(
     (l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`),
   );
 
-  if (current) {
-    // Remember the language in the address so the next visit opens in it.
-    const response = NextResponse.next();
-    if (request.cookies.get(LOCALE_COOKIE)?.value !== current) {
-      response.cookies.set(LOCALE_COOKIE, current, {
-        path: "/",
-        maxAge: 60 * 60 * 24 * 365,
-        sameSite: "lax",
-      });
-    }
-    return response;
+  if (!current) {
+    // No language in the address. Returning visitors go to their language;
+    // first-time visitors see the language picker.
+    const saved = request.cookies.get(LOCALE_COOKIE)?.value;
+    const rest = pathname === "/" ? "" : pathname;
+    request.nextUrl.pathname =
+      saved && isLocale(saved)
+        ? `/${saved}${rest}`
+        : `/${browserLocale(request)}/language`;
+    return NextResponse.redirect(request.nextUrl);
   }
 
-  request.nextUrl.pathname = `/${pickLocale(request)}${pathname === "/" ? "" : pathname}`;
-  return NextResponse.redirect(request.nextUrl);
+  const response = await refreshSession(request);
+
+  // Remember the language once the person has picked one
+  // (just looking at the picker doesn't count).
+  const onPicker = pathname === `/${current}/language`;
+  if (!onPicker && request.cookies.get(LOCALE_COOKIE)?.value !== current) {
+    response.cookies.set(LOCALE_COOKIE, current, {
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365,
+      sameSite: "lax",
+    });
+  }
+  return response;
 }
 
 export const config = {

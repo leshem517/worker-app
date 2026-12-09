@@ -3,9 +3,31 @@
     "name": "WorkerApp",
     "tagline": "צ׳אט עם חברים וקהילה, בשפה שלך"
   },
+  "language": {
+    "title": "בחרו שפה",
+    "subtitle": "אפשר לשנות אחר כך"
+  },
+  "login": {
+    "title": "התחברות",
+    "google": "המשך עם Google",
+    "or": "או",
+    "phoneLabel": "מספר טלפון",
+    "phonePlaceholder": "050-123-4567",
+    "sendCode": "שליחת קוד",
+    "codeSentTo": "שלחנו קוד ב-SMS למספר",
+    "codeLabel": "קוד",
+    "verify": "כניסה",
+    "changeNumber": "החלפת מספר",
+    "invalidPhone": "נא להזין מספר טלפון תקין",
+    "invalidCode": "הקוד שגוי או שפג תוקפו. נסו שוב.",
+    "error": "משהו השתבש. נסו שוב.",
+    "changeLanguage": "החלפת שפה"
+  },
   "home": {
     "welcome": "ברוכים הבאים",
-    "comingSoon": "האפליקציה בבנייה. ההתחברות תגיע בקרוב.",
+    "signedInAs": "מחובר/ת בתור",
+    "comingSoon": "הפרופיל והצ׳אטים יגיעו בקרוב.",
+    "signOut": "התנתקות",
     "changeLanguage": "החלפת שפה"
   }
 }

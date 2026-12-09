@@ -3,9 +3,31 @@
     "name": "WorkerApp",
     "tagline": "दोस्तों और समुदाय से अपनी भाषा में बात करें"
   },
+  "language": {
+    "title": "अपनी भाषा चुनें",
+    "subtitle": "आप इसे बाद में बदल सकते हैं"
+  },
+  "login": {
+    "title": "साइन इन करें",
+    "google": "Google के साथ जारी रखें",
+    "or": "या",
+    "phoneLabel": "फ़ोन नंबर",
+    "phonePlaceholder": "050-123-4567",
+    "sendCode": "कोड भेजें",
+    "codeSentTo": "हमने SMS से कोड भेजा है",
+    "codeLabel": "कोड",
+    "verify": "साइन इन करें",
+    "changeNumber": "नंबर बदलें",
+    "invalidPhone": "कृपया सही फ़ोन नंबर डालें",
+    "invalidCode": "कोड गलत है या उसकी समय-सीमा खत्म हो गई है। फिर से कोशिश करें।",
+    "error": "कुछ गड़बड़ हो गई। फिर से कोशिश करें।",
+    "changeLanguage": "भाषा बदलें"
+  },
   "home": {
     "welcome": "स्वागत है",
-    "comingSoon": "ऐप बनाया जा रहा है। साइन-इन जल्द आ रहा है।",
+    "signedInAs": "साइन इन किया गया",
+    "comingSoon": "आपकी प्रोफ़ाइल और चैट जल्द आ रहे हैं।",
+    "signOut": "साइन आउट",
     "changeLanguage": "भाषा बदलें"
   }
 }

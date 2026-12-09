@@ -3,9 +3,31 @@
     "name": "WorkerApp",
     "tagline": "Chat with friends and community, in your language"
   },
+  "language": {
+    "title": "Choose your language",
+    "subtitle": "You can change it later"
+  },
+  "login": {
+    "title": "Sign in",
+    "google": "Continue with Google",
+    "or": "or",
+    "phoneLabel": "Phone number",
+    "phonePlaceholder": "050-123-4567",
+    "sendCode": "Send code",
+    "codeSentTo": "We sent a code by SMS to",
+    "codeLabel": "Code",
+    "verify": "Sign in",
+    "changeNumber": "Change number",
+    "invalidPhone": "Please enter a valid phone number",
+    "invalidCode": "The code is wrong or has expired. Try again.",
+    "error": "Something went wrong. Please try again.",
+    "changeLanguage": "Change language"
+  },
   "home": {
     "welcome": "Welcome",
-    "comingSoon": "The app is being built. Sign-in is coming soon.",
+    "signedInAs": "Signed in as",
+    "comingSoon": "Your profile and chats are coming soon.",
+    "signOut": "Sign out",
     "changeLanguage": "Change language"
   }
 }
