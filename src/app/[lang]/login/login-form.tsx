@@ -30,7 +30,12 @@ export function LoginForm({ lang, t }: Props) {
     if (next) callback.searchParams.set("next", next);
     const { error } = await createClient().auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: callback.toString() },
+      options: {
+        redirectTo: callback.toString(),
+        // Always show Google's account picker, so people sharing a phone or
+        // computer can choose which account to use.
+        queryParams: { prompt: "select_account" },
+      },
     });
     // On success the browser leaves for Google, so only errors land here.
     if (error) {
