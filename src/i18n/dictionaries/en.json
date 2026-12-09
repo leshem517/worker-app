@@ -23,10 +23,28 @@
     "error": "Something went wrong. Please try again.",
     "changeLanguage": "Change language"
   },
+  "profile": {
+    "titleNew": "Create your profile",
+    "titleEdit": "Your profile",
+    "intro": "This is how friends will see you. Your phone number stays private.",
+    "addPhoto": "Add photo",
+    "changePhoto": "Change photo",
+    "name": "Your name",
+    "origin": "Country of origin",
+    "homeCity": "City where you live",
+    "workCity": "City where you work",
+    "choose": "Choose…",
+    "save": "Save",
+    "saving": "Saving…",
+    "nameRequired": "Please write your name",
+    "photoError": "This photo could not be used. Try another one.",
+    "error": "Something went wrong. Please try again."
+  },
   "home": {
     "welcome": "Welcome",
+    "editProfile": "Edit profile",
     "signedInAs": "Signed in as",
-    "comingSoon": "Your profile and chats are coming soon.",
+    "comingSoon": "Chats are coming soon.",
     "signOut": "Sign out",
     "changeLanguage": "Change language"
   }
