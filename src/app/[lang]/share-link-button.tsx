@@ -22,7 +22,10 @@ export function ShareLinkButton({ lang, labels }: Props) {
     }
     // No language in the link: each friend opens it in their own language.
     const url = `${window.location.origin}/add/${code}`;
-    if (navigator.share) {
+    // Only phones/tablets get the share sheet; on computers (e.g. Windows) the
+    // share window has no "copy" option, so we just copy the link.
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+    if (isTouch && navigator.share) {
       try {
         await navigator.share({ text: `${labels.shareText} ${url}` });
         return;
@@ -30,8 +33,13 @@ export function ShareLinkButton({ lang, labels }: Props) {
         // Share sheet closed — fall back to copying.
       }
     }
-    await navigator.clipboard.writeText(url);
-    setNote(labels.linkCopied);
+    try {
+      await navigator.clipboard.writeText(url);
+      setNote(labels.linkCopied);
+    } catch {
+      // Copy blocked by the browser: show the link so it can be copied by hand.
+      setNote(url);
+    }
   }
 
   return (
