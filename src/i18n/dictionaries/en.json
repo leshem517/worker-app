@@ -40,6 +40,25 @@
     "photoError": "This photo could not be used. Try another one.",
     "error": "Something went wrong. Please try again."
   },
+  "chats": {
+    "title": "Chats",
+    "empty": "No chats yet. Send your personal link to a friend, so they can start a chat with you.",
+    "shareLink": "Share my link",
+    "linkCopied": "Link copied! Send it to a friend.",
+    "shareText": "Chat with me on WorkerApp:",
+    "placeholder": "Write a message…",
+    "send": "Send",
+    "back": "Back",
+    "you": "You",
+    "photo": "Photo",
+    "voice": "Voice message",
+    "noMessages": "Say hello 👋",
+    "linkInvalid": "This link doesn't work. Ask your friend to send it again.",
+    "ownLink": "This is your own link. Send it to a friend.",
+    "sendError": "The message was not sent. Try again.",
+    "myProfile": "My profile",
+    "openingChat": "Opening chat…"
+  },
   "home": {
     "welcome": "Welcome",
     "editProfile": "Edit profile",

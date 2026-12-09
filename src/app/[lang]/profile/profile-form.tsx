@@ -13,6 +13,7 @@ type Props = {
   lang: Locale;
   t: Dictionary["profile"];
   userId: string;
+  next: string | null; // where to go after saving
   initial: {
     displayName: string;
     avatarUrl: string | null;
@@ -39,7 +40,7 @@ async function shrinkImage(file: File, maxSize = 512): Promise<Blob> {
   );
 }
 
-export function ProfileForm({ lang, t, userId, initial, countries, cities }: Props) {
+export function ProfileForm({ lang, t, userId, next, initial, countries, cities }: Props) {
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(initial.displayName);
@@ -105,7 +106,7 @@ export function ProfileForm({ lang, t, userId, initial, countries, cities }: Pro
       setBusy(false);
       return;
     }
-    router.replace(`/${lang}`);
+    router.replace(next ?? `/${lang}`);
     router.refresh();
   }
 

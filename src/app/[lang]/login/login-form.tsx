@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { toInternationalPhone } from "@/lib/phone";
+import { safeNextPath } from "@/lib/format";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
 
@@ -19,13 +20,17 @@ export function LoginForm({ lang, t }: Props) {
   const [error, setError] = useState<string | null>(
     searchParams.get("error") ? t.error : null,
   );
+  // Where to go after signing in (e.g. back to a friend's personal link).
+  const next = safeNextPath(searchParams.get("next"));
 
   async function signInWithGoogle() {
     setBusy(true);
     setError(null);
+    const callback = new URL(`/${lang}/auth/callback`, window.location.origin);
+    if (next) callback.searchParams.set("next", next);
     const { error } = await createClient().auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/${lang}/auth/callback` },
+      options: { redirectTo: callback.toString() },
     });
     // On success the browser leaves for Google, so only errors land here.
     if (error) {
@@ -70,7 +75,7 @@ export function LoginForm({ lang, t }: Props) {
       setBusy(false);
       return;
     }
-    router.replace(`/${lang}`);
+    router.replace(next ?? `/${lang}`);
     router.refresh();
   }
 

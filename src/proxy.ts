@@ -50,14 +50,15 @@ export async function proxy(request: NextRequest) {
   );
 
   if (!current) {
-    // No language in the address. Returning visitors go to their language;
-    // first-time visitors see the language picker.
+    // No language in the address. Returning visitors go to their language.
+    // First-time visitors see the language picker, unless they opened a
+    // specific page (like a friend's link): then use the browser's language.
     const saved = request.cookies.get(LOCALE_COOKIE)?.value;
     const rest = pathname === "/" ? "" : pathname;
     request.nextUrl.pathname =
-      saved && isLocale(saved)
-        ? `/${saved}${rest}`
-        : `/${browserLocale(request)}/language`;
+      saved && isLocale(saved) ? `/${saved}${rest}`
+      : rest ? `/${browserLocale(request)}${rest}`
+      : `/${browserLocale(request)}/language`;
     return NextResponse.redirect(request.nextUrl);
   }
 

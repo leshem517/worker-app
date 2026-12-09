@@ -4,57 +4,119 @@ import { notFound, redirect } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUserAndProfile } from "@/lib/profile";
-import { cityName, countryName } from "@/lib/places";
+import { createClient } from "@/lib/supabase/server";
+import { formatChatTime } from "@/lib/format";
 import { Avatar } from "@/components/avatar";
-import { SignOutButton } from "./sign-out-button";
+import { ShareLinkButton } from "./share-link-button";
+import { ChatListLive } from "./chat-list-live";
 
-// Home screen. Not signed in -> sign-in screen. No profile yet -> profile setup.
-// Chats replace the placeholder text in task 5.
+type ChatRow = {
+  id: string;
+  type: "direct" | "group" | "community";
+  name: string | null;
+  avatar_url: string | null;
+  last_message_at: string;
+  last_body: string | null;
+  last_kind: "text" | "voice" | "image" | null;
+  last_sender: string | null;
+  unread: boolean;
+  other_user: string | null;
+  other_name: string | null;
+  other_avatar: string | null;
+};
+
+// Home screen = the chat list.
+// Not signed in -> sign-in screen. No profile yet -> profile setup.
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const t = await getDictionary(lang);
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-8 px-4 py-12 text-center">
-      <p className="text-sm font-medium text-brand">{t.app.name}</p>
-
-      {/* Reading the sign-in needs the request, so it streams in. */}
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col">
       <Suspense fallback={<div className="h-64" />}>
-        <SignedInHome lang={lang} t={t.home} />
+        <ChatList lang={lang} t={t} />
       </Suspense>
-
-      <Link href={`/${lang}/language`} className="text-sm text-muted underline">
-        {t.home.changeLanguage}
-      </Link>
     </main>
   );
 }
 
-async function SignedInHome({ lang, t }: { lang: Locale; t: Dictionary["home"] }) {
+async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
   const { user, profile } = await getCurrentUserAndProfile();
   if (!user) redirect(`/${lang}/login`);
   if (!profile) redirect(`/${lang}/profile`);
 
-  const details = [
-    profile.origin_country && countryName(profile.origin_country, lang),
-    profile.home_city && cityName(profile.home_city, lang),
-  ].filter(Boolean);
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("my_conversations");
+  const chats = (data ?? []) as ChatRow[];
+  const now = new Date();
+
+  function preview(c: ChatRow) {
+    const text =
+      c.last_kind === "image" ? `📷 ${t.chats.photo}`
+      : c.last_kind === "voice" ? `🎤 ${t.chats.voice}`
+      : c.last_body ?? "";
+    return c.last_sender === user!.id && text ? `${t.chats.you}: ${text}` : text;
+  }
 
   return (
-    <div className="flex flex-col items-center gap-5">
-      <Avatar url={profile.avatar_url} name={profile.display_name} size={96} />
-      <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">
-          {t.welcome}, <bdi>{profile.display_name}</bdi>
-        </h1>
-        {details.length > 0 && <p className="text-muted">{details.join(" · ")}</p>}
+    <>
+      <ChatListLive />
+      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-background px-4 py-3">
+        <h1 className="text-2xl font-bold">{t.chats.title}</h1>
+        <Link href={`/${lang}/profile`} aria-label={t.chats.myProfile}>
+          <Avatar url={profile.avatar_url} name={profile.display_name} size={40} />
+        </Link>
+      </header>
+
+      {chats.length === 0 ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-12 text-center">
+          <p className="text-lg text-muted">{t.chats.empty}</p>
+        </div>
+      ) : (
+        <ul className="flex-1 divide-y divide-line">
+          {chats.map((c) => {
+            const title = c.type === "direct" ? c.other_name ?? "?" : c.name ?? "?";
+            const picture = c.type === "direct" ? c.other_avatar : c.avatar_url;
+            return (
+              <li key={c.id}>
+                <Link
+                  href={`/${lang}/chat/${c.id}`}
+                  className="flex items-center gap-3 px-4 py-3 hover:bg-surface"
+                >
+                  <Avatar url={picture} name={title} size={52} />
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <bdi className={`truncate ${c.unread ? "font-bold" : "font-semibold"}`}>{title}</bdi>
+                      <span className={`shrink-0 text-xs ${c.unread ? "font-semibold text-brand" : "text-muted"}`}>
+                        {c.last_body || c.last_kind ? formatChatTime(c.last_message_at, lang, now) : ""}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <bdi className={`truncate text-sm ${c.unread ? "text-foreground" : "text-muted"}`}>
+                        {preview(c)}
+                      </bdi>
+                      {c.unread && <span className="size-2.5 shrink-0 rounded-full bg-brand" aria-hidden="true" />}
+                    </div>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <div className="sticky bottom-0 border-t border-line bg-background px-4 py-4">
+        <ShareLinkButton
+          lang={lang}
+          labels={{
+            shareLink: t.chats.shareLink,
+            linkCopied: t.chats.linkCopied,
+            shareText: t.chats.shareText,
+            error: t.profile.error,
+          }}
+        />
       </div>
-      <Link href={`/${lang}/profile`} className="font-semibold text-brand underline">
-        {t.editProfile}
-      </Link>
-      <p className="rounded-xl bg-surface px-4 py-3 text-muted">{t.comingSoon}</p>
-      <SignOutButton lang={lang} label={t.signOut} />
-    </div>
+    </>
   );
 }

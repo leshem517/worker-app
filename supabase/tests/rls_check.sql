@@ -10,7 +10,7 @@ declare
   b uuid := gen_random_uuid();   -- joins by invite
   c uuid := gen_random_uuid();   -- outsider
   s uuid := gen_random_uuid();   -- staff member
-  g uuid; comm uuid; d uuid; msg uuid; inv text;
+  g uuid; comm uuid; d uuid; d2 uuid; msg uuid; inv text; link text;
   cnt int; ok boolean;
   r text[] := '{}';
 begin
@@ -56,6 +56,33 @@ begin
     begin perform public.get_or_create_direct(a); ok := false;
     exception when others then ok := true; end;
     r := r || ((case when ok then 'PASS' else 'FAIL' end) || '|זר לא יכול לפתוח צ׳אט אישי עם מי שהוא לא מכיר');
+    begin perform 1 from public.contact_links limit 1; ok := false;
+    exception when others then ok := true; end;
+    r := r || ((case when ok then 'PASS' else 'FAIL' end) || '|אי אפשר לקרוא קישורים אישיים של אחרים');
+
+    -- ---------- personal links: A shares a link, C opens it
+    perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
+    link := public.my_contact_code();
+    perform set_config('request.jwt.claims', json_build_object('sub', c, 'role', 'authenticated')::text, true);
+    begin perform public.start_direct_with_link('no-such-code'); ok := false;
+    exception when others then ok := true; end;
+    r := r || ((case when ok then 'PASS' else 'FAIL' end) || '|קישור אישי לא קיים לא עובד');
+    d2 := public.start_direct_with_link(link);
+    select count(*) into cnt from public.my_conversations() where id = d2 and other_user = a;
+    r := r || ((case when cnt = 1 then 'PASS' else 'FAIL' end) || '|קישור אישי פותח צ׳אט, והוא מופיע ברשימת השיחות');
+    select count(*) into cnt from public.profiles where id = a;
+    r := r || ((case when cnt = 1 then 'PASS' else 'FAIL' end) || '|אחרי שנפתח צ׳אט רואים את הפרופיל של הצד השני');
+    perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
+    begin perform public.start_direct_with_link(link); ok := false;
+    exception when others then ok := true; end;
+    r := r || ((case when ok then 'PASS' else 'FAIL' end) || '|אי אפשר לפתוח צ׳אט עם עצמך');
+    insert into public.messages (conversation_id, body) values (d2, 'hi C');
+    perform set_config('request.jwt.claims', json_build_object('sub', c, 'role', 'authenticated')::text, true);
+    select count(*) into cnt from public.my_conversations() where id = d2 and unread and last_body = 'hi C';
+    r := r || ((case when cnt = 1 then 'PASS' else 'FAIL' end) || '|הודעה חדשה מסומנת "לא נקראה" ברשימה');
+    begin perform public.ensure_direct(c, b); ok := false;
+    exception when others then ok := true; end;
+    r := r || ((case when ok then 'PASS' else 'FAIL' end) || '|הפונקציה הפנימית חסומה למשתמשים');
 
     -- ---------- B: joins with the invite
     perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);

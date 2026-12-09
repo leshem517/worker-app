@@ -1,0 +1,104 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { getDirection, isLocale, type Locale } from "@/i18n/config";
+import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
+import { getCurrentUserAndProfile } from "@/lib/profile";
+import { createClient } from "@/lib/supabase/server";
+import { Avatar } from "@/components/avatar";
+import { ChatRoom, type ChatMessage } from "./chat-room";
+
+const PAGE_SIZE = 50;
+
+// The chat id isn't known ahead of time, so everything here happens per request.
+export default function ChatPage({ params }: PageProps<"/[lang]/chat/[id]">) {
+  return (
+    <main className="mx-auto flex h-dvh w-full max-w-md flex-col">
+      <Suspense fallback={<div className="flex-1" />}>
+        <ChatParams params={params} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function ChatParams({ params }: { params: Promise<{ lang: string; id: string }> }) {
+  const { lang, id } = await params;
+  if (!isLocale(lang)) notFound();
+  const t = await getDictionary(lang);
+  return <ChatLoader lang={lang} id={id} t={t.chats} />;
+}
+
+async function ChatLoader({ lang, id, t }: { lang: Locale; id: string; t: Dictionary["chats"] }) {
+  const { user } = await getCurrentUserAndProfile();
+  if (!user) redirect(`/${lang}/login`);
+  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+
+  const supabase = await createClient();
+
+  // The rules only return the chat if I'm a member of it.
+  const { data: conversation } = await supabase
+    .from("conversations")
+    .select("id, type, name, avatar_url")
+    .eq("id", id)
+    .maybeSingle();
+  if (!conversation) notFound();
+
+  const { data: memberRows } = await supabase
+    .from("members")
+    .select("user_id")
+    .eq("conversation_id", id);
+  const memberIds = (memberRows ?? []).map((m) => m.user_id as string);
+
+  const { data: profiles } = await supabase
+    .from("profiles")
+    .select("id, display_name, avatar_url")
+    .in("id", memberIds);
+  const people = Object.fromEntries(
+    (profiles ?? []).map((p) => [p.id, { name: p.display_name as string, avatar: p.avatar_url as string | null }]),
+  );
+
+  const { data: latest } = await supabase
+    .from("messages")
+    .select("id, sender_id, kind, body, media_url, created_at")
+    .eq("conversation_id", id)
+    .order("created_at", { ascending: false })
+    .limit(PAGE_SIZE);
+  const messages = ((latest ?? []) as ChatMessage[]).reverse();
+
+  const other =
+    conversation.type === "direct" ? memberIds.find((m) => m !== user.id) : undefined;
+  const title =
+    conversation.type === "direct"
+      ? (other && people[other]?.name) || "?"
+      : conversation.name ?? "?";
+  const picture =
+    conversation.type === "direct"
+      ? (other && people[other]?.avatar) || null
+      : conversation.avatar_url;
+
+  return (
+    <>
+      <header className="flex items-center gap-3 border-b border-line bg-background px-3 py-2">
+        <Link
+          href={`/${lang}`}
+          aria-label={t.back}
+          className="rounded-full p-2 text-2xl leading-none hover:bg-surface"
+        >
+          {/* Points "back" in both directions of reading. */}
+          {getDirection(lang) === "rtl" ? "→" : "←"}
+        </Link>
+        <Avatar url={picture} name={title} size={40} />
+        <bdi className="truncate text-lg font-semibold">{title}</bdi>
+      </header>
+      <ChatRoom
+        lang={lang}
+        t={t}
+        conversationId={id}
+        myId={user.id}
+        isGroup={conversation.type !== "direct"}
+        people={people}
+        initialMessages={messages}
+      />
+    </>
+  );
+}
