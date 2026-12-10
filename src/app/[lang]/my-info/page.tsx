@@ -6,7 +6,6 @@ import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUserAndProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { daysLeft, SOON_DAYS, TONE_CLASSES } from "@/lib/documents";
-import { BottomNav } from "@/components/bottom-nav";
 import { DocAlerts } from "@/components/doc-alerts";
 
 // "My info": the personal-information part of the app.
@@ -22,7 +21,7 @@ export default async function MyInfoPage({ params }: PageProps<"/[lang]/my-info"
 
   return (
     <>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-5 pt-6 pb-36">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-5 pt-6 pb-4">
         <div className="rounded-3xl bg-brand p-5 text-white shadow-soft">
           <h1 className="text-2xl font-bold">📁 {m.title}</h1>
           <p className="mt-1 text-white/90">{m.intro}</p>
@@ -46,7 +45,6 @@ export default async function MyInfoPage({ params }: PageProps<"/[lang]/my-info"
           ))}
         </ul>
       </main>
-      <BottomNav lang={lang} labels={t.nav} />
     </>
   );
 }

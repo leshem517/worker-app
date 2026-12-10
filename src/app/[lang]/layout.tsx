@@ -8,6 +8,8 @@ import {
   Noto_Sans_Thai,
 } from "next/font/google";
 import { getDirection, isLocale, locales } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionaries";
+import { BottomNav } from "@/components/bottom-nav";
 import "../globals.css";
 
 // One font per script. The browser picks the right one for each letter.
@@ -68,6 +70,7 @@ export default async function RootLayout({
 }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
+  const t = await getDictionary(lang);
 
   return (
     <html
@@ -75,7 +78,10 @@ export default async function RootLayout({
       dir={getDirection(lang)}
       className={`${fontVariables} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <BottomNav lang={lang} labels={t.nav} />
+      </body>
     </html>
   );
 }

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { ADDR_ICONS, ADDR_KINDS, type AddrKind, type AddressRow } from "@/lib/addresses";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { addressFromPoint } from "./actions";
 
 const field =
   "min-h-12 w-full rounded-xl border-2 border-line bg-background px-3 py-2 outline-none focus:border-brand";
@@ -42,8 +43,16 @@ export function AddressForm({ lang, t, initial }: { lang: string; t: Dictionary[
     setLocating(true);
     setError(null);
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setPoint({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        setPoint({ lat, lng });
+        // Fill in the written address (and the place's name) for the person.
+        const found = await addressFromPoint(lat, lng, lang).catch(() => null);
+        if (found) {
+          setAddress(found.address);
+          if (found.name) setTitle((cur) => cur || found.name);
+        }
         setLocating(false);
       },
       () => {

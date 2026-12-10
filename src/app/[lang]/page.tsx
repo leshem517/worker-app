@@ -7,7 +7,6 @@ import { getCurrentUserAndProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { formatChatTime } from "@/lib/format";
 import { Avatar } from "@/components/avatar";
-import { BottomNav } from "@/components/bottom-nav";
 import { Logo } from "@/components/logo";
 import { ShareLinkButton } from "./share-link-button";
 import { ChatListLive } from "./chat-list-live";
@@ -35,7 +34,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const t = await getDictionary(lang);
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col pb-36">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col pb-4">
       <Suspense fallback={<div className="h-64" />}>
         <ChatList lang={lang} t={t} />
       </Suspense>
@@ -136,7 +135,6 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
           }}
         />
       </div>
-      <BottomNav lang={lang} labels={t.nav} />
     </>
   );
 }

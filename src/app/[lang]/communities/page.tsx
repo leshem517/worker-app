@@ -8,7 +8,6 @@ import { createClient } from "@/lib/supabase/server";
 import { cityName, cityOptions, countryName, countryOptions } from "@/lib/places";
 import { Avatar } from "@/components/avatar";
 import { JoinButton } from "@/components/join-button";
-import { BottomNav } from "@/components/bottom-nav";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -19,14 +18,13 @@ export default async function CommunitiesPage({ params, searchParams }: PageProp
   const t = await getDictionary(lang);
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col pb-36">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col pb-4">
       <header className="px-5 pt-6 pb-2">
         <h1 className="text-3xl font-bold">🌍 {t.nav.communities}</h1>
       </header>
       <Suspense fallback={<div className="h-96" />}>
         <Search lang={lang} t={t} searchParams={searchParams} />
       </Suspense>
-      <BottomNav lang={lang} labels={t.nav} />
     </main>
   );
 }
