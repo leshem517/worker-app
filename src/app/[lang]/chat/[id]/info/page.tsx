@@ -9,6 +9,7 @@ import { cityName, countryName } from "@/lib/places";
 import { Avatar } from "@/components/avatar";
 import { InviteBox } from "./invite-box";
 import { LeaveButton } from "./leave-button";
+import { AddMembers, AdminsOnlyToggle, MemberActions } from "./admin-tools";
 
 // Details of a group or community: who's in it, and how to invite people.
 export default function GroupInfoPage({ params }: PageProps<"/[lang]/chat/[id]/info">) {
@@ -38,7 +39,7 @@ async function InfoLoader({ lang, id, t }: { lang: Locale; id: string; t: Dictio
   const supabase = await createClient();
   const { data: conversation } = await supabase
     .from("conversations")
-    .select("id, type, name, description, avatar_url, city, origin_tag")
+    .select("id, type, name, description, avatar_url, city, origin_tag, admins_only_post")
     .eq("id", id)
     .maybeSingle();
   if (!conversation || conversation.type === "direct") notFound();
@@ -68,7 +69,8 @@ async function InfoLoader({ lang, id, t }: { lang: Locale; id: string; t: Dictio
   );
 
   const isCommunity = conversation.type === "community";
-  const canInvite = isCommunity || me.role === "owner" || me.role === "admin";
+  const isAdmin = me.role === "owner" || me.role === "admin";
+  const canInvite = isCommunity || isAdmin;
   const g = t.groups;
   const title = conversation.name ?? "?";
   const tags = [
@@ -117,6 +119,27 @@ async function InfoLoader({ lang, id, t }: { lang: Locale; id: string; t: Dictio
         />
       )}
 
+      {isAdmin && (
+        <section className="flex flex-col gap-3 border-t border-line px-4 py-4">
+          <h2 className="text-lg font-semibold">{g.settings}</h2>
+          <AdminsOnlyToggle
+            conversationId={id}
+            value={!!conversation.admins_only_post}
+            labels={{ adminsOnly: g.adminsOnly, error: g.actionError }}
+          />
+          <AddMembers
+            conversationId={id}
+            labels={{
+              addMembers: g.addMembers,
+              addHint: g.addHint,
+              noContacts: g.noContacts,
+              add: g.add,
+              error: g.actionError,
+            }}
+          />
+        </section>
+      )}
+
       <section className="border-t border-line px-4 py-4">
         <h2 className="mb-2 text-lg font-semibold">{g.members}</h2>
         <ul className="divide-y divide-line">
@@ -134,6 +157,22 @@ async function InfoLoader({ lang, id, t }: { lang: Locale; id: string; t: Dictio
                   <span className="rounded-full bg-surface px-2 py-0.5 text-xs text-brand">
                     {m.role === "owner" ? g.roleOwner : g.roleAdmin}
                   </span>
+                )}
+                {isAdmin && m.user_id !== user.id && (
+                  <MemberActions
+                    conversationId={id}
+                    userId={m.user_id}
+                    name={name}
+                    role={m.role}
+                    myRole={me.role}
+                    labels={{
+                      makeAdmin: g.makeAdmin,
+                      removeAdmin: g.removeAdmin,
+                      remove: g.removeMember,
+                      removeConfirm: g.removeConfirm,
+                      error: g.actionError,
+                    }}
+                  />
                 )}
               </li>
             );

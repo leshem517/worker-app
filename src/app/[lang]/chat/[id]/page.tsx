@@ -49,18 +49,20 @@ async function ChatLoader({
   // The rules only return the chat if I'm a member of it (or it's an open community).
   const { data: conversation } = await supabase
     .from("conversations")
-    .select("id, type, name, avatar_url")
+    .select("id, type, name, avatar_url, admins_only_post, pinned_message_id")
     .eq("id", id)
     .maybeSingle();
   if (!conversation) notFound();
 
   const { data: memberRows } = await supabase
     .from("members")
-    .select("user_id")
+    .select("user_id, role")
     .eq("conversation_id", id);
   const memberIds = (memberRows ?? []).map((m) => m.user_id as string);
   // An open community I haven't joined: join it from the search screen first.
   if (!memberIds.includes(user.id)) redirect(`/${lang}/communities`);
+  const myRole = memberRows?.find((m) => m.user_id === user.id)?.role as string | undefined;
+  const isAdmin = conversation.type !== "direct" && (myRole === "owner" || myRole === "admin");
 
   const { data: profiles } = await supabase
     .from("profiles")
@@ -78,12 +80,24 @@ async function ChatLoader({
     .limit(PAGE_SIZE);
   const messages = ((latest ?? []) as ChatMessage[]).reverse();
 
+  // The pinned message may be older than the messages loaded above.
+  const pinnedId = conversation.pinned_message_id as string | null;
+  let pinned = (pinnedId && messages.find((m) => m.id === pinnedId)) || null;
+  if (pinnedId && !pinned) {
+    const { data } = await supabase
+      .from("messages")
+      .select("id, sender_id, kind, body, source_lang, media_url, created_at")
+      .eq("id", pinnedId)
+      .maybeSingle();
+    pinned = (data as ChatMessage | null) ?? null;
+  }
+
   // Translations into my language that were already made (saved once, reused).
   const { data: saved } = await supabase
     .from("translations")
     .select("message_id, text")
     .eq("lang", lang)
-    .in("message_id", messages.map((m) => m.id));
+    .in("message_id", [...messages.map((m) => m.id), ...(pinned ? [pinned.id] : [])]);
   const translations: TranslationMap = Object.fromEntries(
     (saved ?? []).map((row) => [row.message_id as string, { source: null, text: row.text as string }]),
   );
@@ -141,6 +155,17 @@ async function ChatLoader({
         people={people}
         initialMessages={messages}
         initialTranslations={translations}
+        isAdmin={isAdmin}
+        initialAdminsOnly={!!conversation.admins_only_post}
+        initialPinned={pinned}
+        g={{
+          pin: groupsT.pin,
+          unpin: groupsT.unpin,
+          pinned: groupsT.pinned,
+          photo: groupsT.photo,
+          voice: groupsT.voice,
+          adminsOnlyNotice: groupsT.adminsOnlyNotice,
+        }}
       />
     </>
   );

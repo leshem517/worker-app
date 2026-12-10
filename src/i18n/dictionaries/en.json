@@ -128,6 +128,23 @@
     "group": "Group",
     "community": "Community",
     "back": "Back",
-    "joinError": "Couldn't join. Try again."
+    "joinError": "Couldn't join. Try again.",
+    "makeAdmin": "Make admin",
+    "removeAdmin": "Remove admin",
+    "removeMember": "Remove",
+    "removeConfirm": "Remove {name} from the group?",
+    "addMembers": "Add people",
+    "addHint": "People you already chat with",
+    "noContacts": "No one to add yet. Share the invite link instead.",
+    "add": "Add",
+    "settings": "Group settings",
+    "adminsOnly": "Only admins can send messages",
+    "adminsOnlyNotice": "Only admins can send messages here",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "pinned": "Pinned message",
+    "photo": "Photo",
+    "voice": "Voice message",
+    "actionError": "That didn't work. Please try again."
   }
 }

@@ -23,6 +23,10 @@ type Props = {
   people: Record<string, { name: string; avatar: string | null }>;
   initialMessages: ChatMessage[];
   initialTranslations: TranslationMap;
+  isAdmin: boolean;
+  initialAdminsOnly: boolean;
+  initialPinned: ChatMessage | null;
+  g: { pin: string; unpin: string; pinned: string; photo: string; voice: string; adminsOnlyNotice: string };
 };
 
 const BILINGUAL_KEY = "chat-bilingual";
@@ -38,7 +42,15 @@ export function ChatRoom({
   people,
   initialMessages,
   initialTranslations,
+  isAdmin,
+  initialAdminsOnly,
+  initialPinned,
+  g,
 }: Props) {
+  // Group settings, kept up to date live when an admin changes them.
+  const [adminsOnly, setAdminsOnly] = useState(initialAdminsOnly);
+  const [pinned, setPinned] = useState<ChatMessage | null>(initialPinned);
+  const pinnedIdRef = useRef<string | null>(initialPinned?.id ?? null);
   const [messages, setMessages] = useState(initialMessages);
   const [translations, setTranslations] = useState<TranslationMap>(initialTranslations);
   // Messages whose original the reader chose to see instead of the translation.
@@ -69,6 +81,37 @@ export function ChatRoom({
 
   function update(id: string, changes: Partial<ChatMessage>) {
     setMessages((current) => current.map((m) => (m.id === id ? { ...m, ...changes } : m)));
+  }
+
+  // Show the pinned message (fetching it if it isn't loaded).
+  async function showPinned(id: string | null) {
+    if (id === pinnedIdRef.current) return;
+    pinnedIdRef.current = id;
+    if (!id) {
+      setPinned(null);
+      return;
+    }
+    const loaded = messagesRef.current.find((m) => m.id === id);
+    if (loaded) {
+      setPinned(loaded);
+      return;
+    }
+    const { data } = await createClient().from("messages").select(MESSAGE_COLUMNS).eq("id", id).maybeSingle();
+    if (pinnedIdRef.current === id) setPinned((data as ChatMessage | null) ?? null);
+  }
+
+  // Admins pin a message for everyone (or take the pin off).
+  async function setPin(id: string | null) {
+    const { error } = await createClient()
+      .from("conversations")
+      .update({ pinned_message_id: id })
+      .eq("id", conversationId);
+    if (error) console.error("pin failed:", error.message);
+    else showPinned(id);
+  }
+
+  function jumpTo(id: string) {
+    document.getElementById(`msg-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   // Mark the chat as read (removes the "unread" dot in the chat list).
@@ -113,6 +156,18 @@ export function ChatRoom({
       }
     }
 
+    // Settings may have changed while we weren't listening.
+    async function catchUpSettings() {
+      const { data: c } = await supabase
+        .from("conversations")
+        .select("admins_only_post, pinned_message_id")
+        .eq("id", conversationId)
+        .maybeSingle();
+      if (!c) return;
+      setAdminsOnly(c.admins_only_post as boolean);
+      showPinned(c.pinned_message_id as string | null);
+    }
+
     markRead();
     return keepLive(
       supabase,
@@ -126,8 +181,20 @@ export function ChatRoom({
           .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages", filter }, (payload) => {
             const changed = payload.new as ChatMessage;
             update(changed.id, { body: changed.body, source_lang: changed.source_lang });
-          }),
-      catchUp,
+          })
+          .on(
+            "postgres_changes",
+            { event: "UPDATE", schema: "public", table: "conversations", filter: `id=eq.${conversationId}` },
+            (payload) => {
+              const c = payload.new as { admins_only_post: boolean; pinned_message_id: string | null };
+              setAdminsOnly(c.admins_only_post);
+              showPinned(c.pinned_message_id);
+            },
+          ),
+      () => {
+        catchUp();
+        catchUpSettings();
+      },
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per chat
   }, [conversationId]);
@@ -229,6 +296,35 @@ export function ChatRoom({
           🌐 {t.bilingual}
         </button>
       </div>
+      {pinned && (
+        <div className="flex items-center gap-2 border-b border-line bg-background px-3 py-2">
+          <button
+            type="button"
+            onClick={() => jumpTo(pinned.id)}
+            className="flex min-w-0 flex-1 flex-col items-start text-start"
+          >
+            <span className="text-xs font-semibold text-brand">📌 {g.pinned}</span>
+            <span dir="auto" className="w-full truncate text-sm">
+              {pinned.kind === "image"
+                ? `📷 ${g.photo}`
+                : pinned.kind === "voice" && !pinned.body
+                  ? `🎤 ${g.voice}`
+                  : (pinned.sender_id !== myId && translations[pinned.id]?.text) || pinned.body}
+            </span>
+          </button>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => setPin(null)}
+              aria-label={g.unpin}
+              title={g.unpin}
+              className="rounded-full p-2 text-muted hover:bg-surface"
+            >
+              ✕
+            </button>
+          )}
+        </div>
+      )}
       <div className="flex flex-1 flex-col gap-2 overflow-y-auto bg-surface px-3 py-4">
         {messages.length === 0 && (
           <p className="m-auto text-muted">{t.noMessages}</p>
@@ -238,7 +334,7 @@ export function ChatRoom({
           const showName =
             isGroup && !mine && messages[i - 1]?.sender_id !== m.sender_id;
           return (
-            <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+            <div key={m.id} id={`msg-${m.id}`} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
               <div
                 className={`max-w-[80%] rounded-2xl px-3 py-2 shadow-sm ${
                   mine ? "bg-brand text-white" : "bg-background"
@@ -267,7 +363,20 @@ export function ChatRoom({
                   showOriginal={showingOriginal.has(m.id)}
                   onToggle={() => toggleOriginal(m.id)}
                 />
-                <p className={`text-end text-[11px] ${mine ? "text-white/80" : "text-muted"}`}>
+                <p
+                  className={`flex items-center justify-end gap-2 text-[11px] ${mine ? "text-white/80" : "text-muted"}`}
+                >
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => setPin(pinned?.id === m.id ? null : m.id)}
+                      aria-label={pinned?.id === m.id ? g.unpin : g.pin}
+                      title={pinned?.id === m.id ? g.unpin : g.pin}
+                      className={pinned?.id === m.id ? "" : "opacity-50 hover:opacity-100"}
+                    >
+                      📌
+                    </button>
+                  )}
                   {formatMessageTime(m.created_at, lang)}
                 </p>
               </div>
@@ -277,12 +386,18 @@ export function ChatRoom({
         <div ref={bottom} />
       </div>
 
-      <Composer
-        t={t}
-        conversationId={conversationId}
-        onSent={add}
-        onTranscribed={(id, body) => update(id, { body })}
-      />
+      {adminsOnly && !isAdmin ? (
+        <p className="border-t border-line bg-background px-4 py-4 text-center text-muted">
+          🔒 {g.adminsOnlyNotice}
+        </p>
+      ) : (
+        <Composer
+          t={t}
+          conversationId={conversationId}
+          onSent={add}
+          onTranscribed={(id, body) => update(id, { body })}
+        />
+      )}
     </>
   );
 }
