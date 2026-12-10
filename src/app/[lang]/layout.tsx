@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import {
@@ -80,7 +81,9 @@ export default async function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         {children}
-        <BottomNav lang={lang} labels={t.nav} />
+        <Suspense fallback={null}>
+          <BottomNav lang={lang} labels={t.nav} />
+        </Suspense>
       </body>
     </html>
   );
