@@ -3,35 +3,29 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { keepLive } from "@/lib/supabase/live";
 
-// Refreshes the chat list whenever a new message arrives in any of my chats.
+// Refreshes the chat list whenever a new message arrives in any of my chats,
+// and when the window comes back to the front (in case something was missed).
 // The server only sends events for messages I'm allowed to see.
 export function ChatListLive() {
   const router = useRouter();
 
   useEffect(() => {
-    const supabase = createClient();
-    let channel: ReturnType<typeof supabase.channel> | null = null;
-    let cancelled = false;
-
-    (async () => {
-      const { data } = await supabase.auth.getSession();
-      if (cancelled || !data.session) return;
-      await supabase.realtime.setAuth(data.session.access_token);
-      channel = supabase
-        .channel("chat-list")
-        .on(
-          "postgres_changes",
-          { event: "INSERT", schema: "public", table: "messages" },
-          () => router.refresh(),
-        )
-        .subscribe();
-    })();
-
-    return () => {
-      cancelled = true;
-      if (channel) supabase.removeChannel(channel);
-    };
+    let first = true;
+    return keepLive(
+      createClient(),
+      "chat-list",
+      (channel) =>
+        channel.on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, () =>
+          router.refresh(),
+        ),
+      () => {
+        // The list was just loaded on the first connection; refresh on later ones.
+        if (!first) router.refresh();
+        first = false;
+      },
+    );
   }, [router]);
 
   return null;

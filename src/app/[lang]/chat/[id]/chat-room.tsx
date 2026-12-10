@@ -2,13 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { keepLive } from "@/lib/supabase/live";
+import { Linkify } from "@/components/linkify";
 import { formatMessageTime } from "@/lib/format";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
 import { ensureTranslations, transcribeVoice, translateImage, type TranslationMap } from "./actions";
 import { Composer } from "./composer";
 import { ChatImage, VoicePlayer } from "./media";
-import type { ChatMessage } from "./types";
+import { MESSAGE_COLUMNS, type ChatMessage } from "./types";
 
 export type { ChatMessage } from "./types";
 
@@ -47,10 +49,22 @@ export function ChatRoom({
   const transcriptAsked = useRef(new Set<string>());
   const bottom = useRef<HTMLDivElement>(null);
 
+  // Always the latest list, for code that runs outside of rendering.
+  const messagesRef = useRef(messages);
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
+
   function add(message: ChatMessage) {
-    setMessages((current) =>
-      current.some((m) => m.id === message.id) ? current : [...current, message],
-    );
+    setMessages((current) => {
+      if (current.some((m) => m.id === message.id)) return current;
+      const next = [...current, message];
+      // Messages fetched after a reconnect may arrive out of order.
+      if (current.length && current[current.length - 1].created_at > message.created_at) {
+        next.sort((a, b) => a.created_at.localeCompare(b.created_at));
+      }
+      return next;
+    });
   }
 
   function update(id: string, changes: Partial<ChatMessage>) {
@@ -67,35 +81,54 @@ export function ChatRoom({
   }
 
   // Live updates: new messages appear without refreshing the page, and a
-  // recording's text appears when it's ready.
+  // recording's text appears when it's ready. After the connection comes back
+  // (e.g. the phone was asleep), fetch whatever was missed.
   useEffect(() => {
     const supabase = createClient();
-    let channel: ReturnType<typeof supabase.channel> | null = null;
-    let cancelled = false;
     const filter = `conversation_id=eq.${conversationId}`;
 
-    markRead();
-    (async () => {
-      const { data } = await supabase.auth.getSession();
-      if (cancelled || !data.session) return;
-      await supabase.realtime.setAuth(data.session.access_token);
-      channel = supabase
-        .channel(`chat:${conversationId}`)
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter }, (payload) => {
-          add(payload.new as ChatMessage);
-          markRead();
-        })
-        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages", filter }, (payload) => {
-          const changed = payload.new as ChatMessage;
-          update(changed.id, { body: changed.body, source_lang: changed.source_lang });
-        })
-        .subscribe();
-    })();
+    async function catchUp() {
+      const current = messagesRef.current;
+      const since = current.length ? current[current.length - 1].created_at : new Date(0).toISOString();
+      const { data: missed } = await supabase
+        .from("messages")
+        .select(MESSAGE_COLUMNS)
+        .eq("conversation_id", conversationId)
+        .gt("created_at", since)
+        .order("created_at")
+        .limit(100);
+      (missed ?? []).forEach((m) => add(m as ChatMessage));
+      if (missed?.length) markRead();
 
-    return () => {
-      cancelled = true;
-      if (channel) supabase.removeChannel(channel);
-    };
+      // Recordings whose text may have arrived while we weren't listening.
+      const waiting = current.filter((m) => m.kind === "voice" && m.body === null).map((m) => m.id);
+      if (waiting.length) {
+        const { data: done } = await supabase
+          .from("messages")
+          .select("id, body, source_lang")
+          .in("id", waiting);
+        (done ?? []).forEach((m) => {
+          if (m.body !== null) update(m.id as string, { body: m.body as string, source_lang: m.source_lang as string | null });
+        });
+      }
+    }
+
+    markRead();
+    return keepLive(
+      supabase,
+      `chat:${conversationId}`,
+      (channel) =>
+        channel
+          .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter }, (payload) => {
+            add(payload.new as ChatMessage);
+            markRead();
+          })
+          .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages", filter }, (payload) => {
+            const changed = payload.new as ChatMessage;
+            update(changed.id, { body: changed.body, source_lang: changed.source_lang });
+          }),
+      catchUp,
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per chat
   }, [conversationId]);
 
@@ -288,7 +321,7 @@ function MessageText({
   if (mine || !translation) {
     return (
       <>
-        <p dir="auto" className={`whitespace-pre-wrap break-words ${small}`}>{m.body}</p>
+        <p dir="auto" className={`whitespace-pre-wrap break-words ${small}`}><Linkify text={m.body ?? ""} /></p>
         {pending && <p className={`text-[11px] ${muted}`}>{t.translating}</p>}
       </>
     );
@@ -296,12 +329,12 @@ function MessageText({
   if (bilingual) {
     return (
       <>
-        <p dir="auto" className={`whitespace-pre-wrap break-words ${small}`}>{translation}</p>
+        <p dir="auto" className={`whitespace-pre-wrap break-words ${small}`}><Linkify text={translation} /></p>
         <p
           dir="auto"
           className="mt-1 whitespace-pre-wrap break-words border-t border-line pt-1 text-sm text-muted"
         >
-          {m.body}
+          <Linkify text={m.body ?? ""} />
         </p>
       </>
     );
@@ -309,7 +342,7 @@ function MessageText({
   return (
     <>
       <p dir="auto" className={`whitespace-pre-wrap break-words ${small}`}>
-        {showOriginal ? m.body : translation}
+        <Linkify text={(showOriginal ? m.body : translation) ?? ""} />
       </p>
       <button type="button" onClick={onToggle} className="text-[11px] text-brand underline">
         {showOriginal ? t.showTranslation : `${t.translatedFrom} · ${t.showOriginal}`}
