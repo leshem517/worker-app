@@ -375,7 +375,7 @@ export function ChatRoom({
           )}
         </div>
       )}
-      <div className="flex flex-1 flex-col gap-2 overflow-y-auto bg-surface px-3 py-4">
+      <div className="flex flex-1 flex-col gap-2 overflow-y-auto bg-surface px-4 py-4">
         {messages.length === 0 && (
           <p className="m-auto text-muted">{t.noMessages}</p>
         )}

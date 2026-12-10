@@ -19,8 +19,8 @@ export default async function CommunitiesPage({ params, searchParams }: PageProp
   const t = await getDictionary(lang);
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col pb-24">
-      <header className="px-4 pt-6 pb-2">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col pb-28">
+      <header className="px-5 pt-6 pb-2">
         <h1 className="text-3xl font-bold">🌍 {t.nav.communities}</h1>
       </header>
       <Suspense fallback={<div className="h-96" />}>
@@ -70,7 +70,7 @@ async function Search({ lang, t, searchParams }: { lang: Locale; t: Dictionary; 
 
   return (
     <>
-      <form method="get" className="mx-4 flex flex-col gap-2 rounded-2xl bg-surface p-3 shadow-soft">
+      <form method="get" className="mx-5 flex flex-col gap-2 rounded-2xl bg-surface p-3 shadow-soft">
         <input
           type="search"
           name="q"
@@ -106,7 +106,7 @@ async function Search({ lang, t, searchParams }: { lang: Locale; t: Dictionary; 
       {results.length === 0 ? (
         <p className="px-4 py-12 text-center text-muted">{g.noResults}</p>
       ) : (
-        <ul className="mt-2 flex flex-col px-2">
+        <ul className="mt-2 flex flex-col px-3">
           {results.map((c) => {
             const name = c.name ?? "?";
             const tags = [

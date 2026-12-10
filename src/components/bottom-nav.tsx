@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 type Labels = { chats: string; communities: string; myInfo: string; profile: string };
 
 // The app's main sections, fixed to the bottom of the main screens.
-// Screens that show it leave room at the bottom (pb-24).
+// It floats a little above the bottom edge, with room on the sides.
+// Screens that show it leave room at the bottom (pb-28).
 export function BottomNav({ lang, labels }: { lang: string; labels: Labels }) {
   const path = usePathname();
   const tabs = [
@@ -18,9 +19,9 @@ export function BottomNav({ lang, labels }: { lang: string; labels: Labels }) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md"
+      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-auto max-w-md rounded-3xl border border-line bg-background/90 px-1 shadow-soft backdrop-blur-md"
     >
-      <ul className="mx-auto flex max-w-md">
+      <ul className="flex">
         {tabs.map((tab) => (
           <li key={tab.href} className="flex-1">
             <Link

@@ -35,7 +35,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const t = await getDictionary(lang);
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col pb-24">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col pb-28">
       <Suspense fallback={<div className="h-64" />}>
         <ChatList lang={lang} t={t} />
       </Suspense>
@@ -65,7 +65,7 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
   return (
     <>
       <ChatListLive />
-      <header className="sticky top-0 z-10 flex items-center justify-between bg-background/90 px-4 py-3 backdrop-blur-md">
+      <header className="sticky top-0 z-10 flex items-center justify-between bg-background/90 px-5 py-3 backdrop-blur-md">
         <Logo name={t.app.name} />
         <div className="flex items-center gap-2">
           {isStaff === true && (
@@ -87,13 +87,13 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
         </div>
       </header>
 
-      <h1 className="px-4 pb-2 text-3xl font-bold">{t.chats.title}</h1>
+      <h1 className="px-5 pb-2 text-3xl font-bold">{t.chats.title}</h1>
       {chats.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-12 text-center">
           <p className="text-lg text-muted">{t.chats.empty}</p>
         </div>
       ) : (
-        <ul className="flex flex-1 flex-col px-2">
+        <ul className="flex flex-1 flex-col px-3">
           {chats.map((c) => {
             const title = c.type === "direct" ? c.other_name ?? "?" : c.name ?? "?";
             const picture = c.type === "direct" ? c.other_avatar : c.avatar_url;
@@ -125,7 +125,7 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
         </ul>
       )}
 
-      <div className="mx-4 mt-4 rounded-2xl bg-brand-soft p-4">
+      <div className="mx-5 mt-4 rounded-2xl bg-brand-soft p-4">
         <ShareLinkButton
           lang={lang}
           labels={{

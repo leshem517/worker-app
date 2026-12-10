@@ -168,7 +168,7 @@ export function Composer({ t, conversationId, onSent, onTranscribed }: Props) {
   return (
     <>
       {recording ? (
-        <div className="flex items-center gap-2 border-t border-line bg-background p-2">
+        <div className="flex items-center gap-2 border-t border-line bg-background px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <button
             type="button"
             onClick={() => stopRecording(false)}
@@ -189,7 +189,7 @@ export function Composer({ t, conversationId, onSent, onTranscribed }: Props) {
           </button>
         </div>
       ) : (
-        <form onSubmit={sendText} className="flex items-end gap-2 border-t border-line bg-background p-2">
+        <form onSubmit={sendText} className="flex items-end gap-2 border-t border-line bg-background px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <input
             ref={photoInput}
             type="file"

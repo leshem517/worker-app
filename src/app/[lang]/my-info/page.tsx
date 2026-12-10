@@ -20,7 +20,7 @@ export default async function MyInfoPage({ params }: PageProps<"/[lang]/my-info"
 
   return (
     <>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 pt-6 pb-24">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-5 pt-6 pb-28">
         <div className="rounded-3xl bg-brand p-5 text-white shadow-soft">
           <h1 className="text-2xl font-bold">📁 {m.title}</h1>
           <p className="mt-1 text-white/90">{m.intro}</p>
