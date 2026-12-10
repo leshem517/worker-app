@@ -19,7 +19,7 @@ export default async function CommunitiesPage({ params, searchParams }: PageProp
   const t = await getDictionary(lang);
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col pb-32">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col pb-36">
       <header className="px-5 pt-6 pb-2">
         <h1 className="text-3xl font-bold">🌍 {t.nav.communities}</h1>
       </header>

@@ -65,3 +65,8 @@ export const TONE_CLASSES = {
 export function formatDate(date: string, lang: string) {
   return new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(date));
 }
+
+// The last expiry date that counts as "soon", as "YYYY-MM-DD".
+export function soonLimit() {
+  return new Date(Date.now() + SOON_DAYS * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}

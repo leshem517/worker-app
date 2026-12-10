@@ -233,6 +233,9 @@
     "readDone": "We filled in the details from the document. Please check they're right.",
     "readFailed": "We couldn't read the details. Please fill them in.",
     "uploading": "Uploading…",
-    "pageOf": "Page {n}"
+    "pageOf": "Page {n}",
+    "alertTitle": "Documents to renew",
+    "alertHint": "Renew in time, so you can keep working legally.",
+    "alertsOn": "On: we'll warn you {n} days before a document expires."
   }
 }

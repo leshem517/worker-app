@@ -18,12 +18,11 @@ export default async function MyInfoPage({ params }: PageProps<"/[lang]/my-info"
     { icon: "🏠", title: m.addresses, hint: m.addressesHint },
     { icon: "💰", title: m.salary, hint: m.salaryHint },
     { icon: "🚌", title: m.ravKav, hint: m.ravKavHint },
-    { icon: "🔔", title: m.alerts, hint: m.alertsHint },
   ];
 
   return (
     <>
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-5 pt-6 pb-32">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-5 pt-6 pb-36">
         <div className="rounded-3xl bg-brand p-5 text-white shadow-soft">
           <h1 className="text-2xl font-bold">📁 {m.title}</h1>
           <p className="mt-1 text-white/90">{m.intro}</p>
@@ -33,6 +32,14 @@ export default async function MyInfoPage({ params }: PageProps<"/[lang]/my-info"
             <Suspense fallback={<Card icon="🛂" title={m.documents} hint={m.documentsHint} href={`/${lang}/my-info/documents`} />}>
               <DocumentsCard lang={lang} t={t} />
             </Suspense>
+          </li>
+          <li>
+            <Card
+              icon="🔔"
+              title={m.alerts}
+              hint={t.docs.alertsOn.replace("{n}", String(SOON_DAYS))}
+              href={`/${lang}/my-info/documents`}
+            />
           </li>
           {soon.map((item) => (
             <li key={item.title}>
