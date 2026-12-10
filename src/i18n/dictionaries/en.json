@@ -228,6 +228,11 @@
     "close": "Close",
     "count": "{n} documents",
     "openFile": "Open file",
-    "tooBig": "This file is too big (up to 10 MB)."
+    "tooBig": "This file is too big (up to 10 MB).",
+    "reading": "Reading the document…",
+    "readDone": "We filled in the details from the document. Please check they're right.",
+    "readFailed": "We couldn't read the details. Please fill them in.",
+    "uploading": "Uploading…",
+    "pageOf": "Page {n}"
   }
 }

@@ -56,6 +56,7 @@ async function DocumentView({ lang, id, t }: { lang: Locale; id: string; t: Dict
         </Link>
       </BackHeader>
       <div className="flex flex-col gap-5 px-5 py-4">
+        {doc.files.length > 0 && <DocPhotos paths={doc.files} closeLabel={t.close} openFileLabel={t.openFile} pageLabel={t.pageOf} />}
         <dl className="flex flex-col gap-3 rounded-2xl bg-surface p-4 shadow-soft">
           <div className="flex items-center justify-between gap-3">
             <dt className="text-muted">{t.expires}</dt>
@@ -79,7 +80,6 @@ async function DocumentView({ lang, id, t }: { lang: Locale; id: string; t: Dict
             </div>
           )}
         </dl>
-        {doc.files.length > 0 && <DocPhotos paths={doc.files} closeLabel={t.close} openFileLabel={t.openFile} />}
         <DeleteDocument lang={lang} doc={doc} t={t} />
       </div>
     </>

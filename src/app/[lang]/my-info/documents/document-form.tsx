@@ -7,11 +7,13 @@ import { shrinkImage } from "@/lib/image";
 import { DOC_BUCKET, DOC_ICONS, DOC_KINDS, type DocKind, type DocumentRow } from "@/lib/documents";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { useDocLinks } from "./doc-photos";
+import { readUploadedDocument } from "./actions";
 
 const MAX_PHOTOS = 4;
 const MAX_BYTES = 10 * 1024 * 1024;
-// A photo or a PDF: already saved (path), or new (blob).
-type Photo = { path?: string; blob?: Blob; preview?: string; pdf?: boolean; name?: string };
+// A photo or PDF in the person's private folder. New ones are uploaded as soon
+// as they're picked (so the document can be read right away).
+type Photo = { path: string; pdf: boolean; name?: string; preview?: string; fresh?: boolean; uploading?: boolean };
 const isPdfPath = (path: string) => path.toLowerCase().endsWith(".pdf");
 
 const field =
@@ -39,32 +41,95 @@ export function DocumentForm({
     (initial?.files ?? []).map((path) => ({ path, pdf: isPdfPath(path) })),
   );
   const [busy, setBusy] = useState(false);
+  const [reading, setReading] = useState<"idle" | "reading" | "done" | "failed">("idle");
   const [error, setError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const kindTouched = useRef(Boolean(initial));
+  const readOnce = useRef(Boolean(initial));
   const links = useDocLinks(initial?.files ?? []);
 
-  async function addPhotos(files: FileList | null) {
+  function reset() {
+    setKind("passport");
+    setTitle("");
+    setNumber("");
+    setExpires("");
+    setNotes("");
+    setPhotos([]);
+    setReading("idle");
+    setError(null);
+    kindTouched.current = false;
+    readOnce.current = false;
+  }
+
+  // Fill in what's still empty from the document itself.
+  async function readDetails(path: string) {
+    setReading("reading");
+    const found = await readUploadedDocument(path).catch(() => null);
+    if (!found) {
+      setReading("failed");
+      return;
+    }
+    if (!kindTouched.current) setKind(found.kind);
+    if (found.kind === "other" && found.title) setTitle((cur) => cur || found.title);
+    if (found.expires_on) setExpires((cur) => cur || found.expires_on);
+    if (found.number) setNumber((cur) => cur || found.number);
+    setReading("done");
+  }
+
+  async function addFiles(files: FileList | null) {
     if (!files) return;
+    setError(null);
+    const supabase = createClient();
     const room = MAX_PHOTOS - photos.length;
-    const added: Photo[] = [];
     for (const file of Array.from(files).slice(0, room)) {
-      if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+      const pdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+      let blob: Blob = file;
+      if (pdf) {
         if (file.size > MAX_BYTES) {
           setError(t.tooBig);
           continue;
         }
-        added.push({ blob: file, pdf: true, name: file.name, preview: crypto.randomUUID() });
+      } else {
+        try {
+          // Large enough to read small print, small enough for slow networks.
+          blob = await shrinkImage(file, 2000);
+        } catch (err) {
+          console.error("photo failed:", err);
+          setError(t.error);
+          continue;
+        }
+      }
+      const path = `${userId}/${crypto.randomUUID()}.${pdf ? "pdf" : "jpg"}`;
+      const item: Photo = {
+        path,
+        pdf,
+        name: file.name,
+        preview: pdf ? undefined : URL.createObjectURL(blob),
+        fresh: true,
+        uploading: true,
+      };
+      setPhotos((current) => [...current, item].slice(0, MAX_PHOTOS));
+      const { error } = await supabase.storage
+        .from(DOC_BUCKET)
+        .upload(path, blob, { contentType: pdf ? "application/pdf" : "image/jpeg" });
+      if (error) {
+        console.error("upload failed:", error.message);
+        setPhotos((current) => current.filter((p) => p.path !== path));
+        setError(t.error);
         continue;
       }
-      try {
-        // Large enough to read small print, small enough for slow networks.
-        const blob = await shrinkImage(file, 2000);
-        added.push({ blob, preview: URL.createObjectURL(blob) });
-      } catch (err) {
-        console.error("photo failed:", err);
+      setPhotos((current) => current.map((p) => (p.path === path ? { ...p, uploading: false } : p)));
+      if (!readOnce.current) {
+        readOnce.current = true;
+        void readDetails(path);
       }
     }
-    setPhotos((current) => [...current, ...added].slice(0, MAX_PHOTOS));
+  }
+
+  function removePhoto(photo: Photo) {
+    setPhotos((current) => current.filter((p) => p.path !== photo.path));
+    // A file uploaded just now and not saved yet: delete it right away.
+    if (photo.fresh && !photo.uploading) void createClient().storage.from(DOC_BUCKET).remove([photo.path]);
   }
 
   async function save(e: React.FormEvent) {
@@ -77,21 +142,7 @@ export function DocumentForm({
     setError(null);
     const supabase = createClient();
     try {
-      // Upload new photos to the person's own private folder.
-      const paths: string[] = [];
-      for (const p of photos) {
-        if (p.path) {
-          paths.push(p.path);
-          continue;
-        }
-        const path = `${userId}/${crypto.randomUUID()}.${p.pdf ? "pdf" : "jpg"}`;
-        const { error } = await supabase.storage
-          .from(DOC_BUCKET)
-          .upload(path, p.blob!, { contentType: p.pdf ? "application/pdf" : "image/jpeg" });
-        if (error) throw error;
-        paths.push(path);
-      }
-
+      const paths = photos.map((p) => p.path);
       const row = {
         kind,
         title: kind === "other" ? title.trim().slice(0, 80) || null : null,
@@ -113,12 +164,18 @@ export function DocumentForm({
         id = data.id as string;
       }
 
-      // Photos that were taken out: delete them for good.
+      // Files that were taken out: delete them for good.
       const removed = (initial?.files ?? []).filter((p) => !paths.includes(p));
       if (removed.length) await supabase.storage.from(DOC_BUCKET).remove(removed);
 
       router.replace(`/${lang}/my-info/documents/${id}`);
       router.refresh();
+      // The screen is kept for next time: make it fresh again.
+      if (initial) setBusy(false);
+      else {
+        reset();
+        setBusy(false);
+      }
     } catch (err) {
       console.error("save document failed:", err);
       setError(t.error);
@@ -126,8 +183,81 @@ export function DocumentForm({
     }
   }
 
+  const uploading = photos.some((p) => p.uploading);
+
   return (
     <form onSubmit={save} className="flex flex-col gap-5 px-5 py-4">
+      <div className="flex flex-col gap-2">
+        <span className="font-semibold">{t.photos}</span>
+        <span className="text-sm text-muted">{t.photosHint}</span>
+        <div className="grid grid-cols-2 gap-3">
+          {photos.map((p) => {
+            const src = p.pdf ? undefined : (p.preview ?? links[p.path]);
+            return (
+              <div key={p.path} className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-surface">
+                {p.pdf && (
+                  <span className="flex size-full flex-col items-center justify-center gap-2 p-3 text-center">
+                    <span className="text-5xl">📄</span>
+                    <span dir="auto" className="line-clamp-2 text-xs break-all text-muted">{p.fresh ? p.name : "PDF"}</span>
+                  </span>
+                )}
+                {src && (
+                  // eslint-disable-next-line @next/next/no-img-element -- private photo
+                  <img src={src} alt="" className="size-full object-cover" />
+                )}
+                {p.uploading && (
+                  <span className="absolute inset-x-0 bottom-0 bg-black/60 py-1 text-center text-xs text-white">
+                    {t.uploading}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  disabled={p.uploading}
+                  onClick={() => removePhoto(p)}
+                  aria-label={t.removePhoto}
+                  className="absolute end-2 top-2 flex size-9 items-center justify-center rounded-full bg-black/60 text-white"
+                >
+                  ✕
+                </button>
+              </div>
+            );
+          })}
+          {photos.length < MAX_PHOTOS && (
+            <button
+              type="button"
+              onClick={() => input.current?.click()}
+              disabled={busy}
+              className="flex aspect-[3/4] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-brand text-brand"
+            >
+              <span className="text-3xl">📷 📄</span>
+              <span className="text-sm font-semibold">{t.addPhoto}</span>
+            </button>
+          )}
+        </div>
+        <input
+          ref={input}
+          type="file"
+          accept="image/*,application/pdf"
+          multiple
+          className="hidden"
+          onChange={(e) => {
+            void addFiles(e.target.files);
+            e.target.value = "";
+          }}
+        />
+      </div>
+
+      {reading !== "idle" && (
+        <p
+          role="status"
+          className={`rounded-xl p-3 text-sm ${
+            reading === "failed" ? "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200" : "bg-brand-soft"
+          }`}
+        >
+          {reading === "reading" ? `⏳ ${t.reading}` : reading === "done" ? `✨ ${t.readDone}` : t.readFailed}
+        </p>
+      )}
+
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 font-semibold">{t.kind}</legend>
         <div className="grid grid-cols-2 gap-2">
@@ -143,7 +273,10 @@ export function DocumentForm({
                 name="kind"
                 value={k}
                 checked={kind === k}
-                onChange={() => setKind(k)}
+                onChange={() => {
+                  kindTouched.current = true;
+                  setKind(k);
+                }}
                 className="sr-only"
               />
               <span className="text-xl">{DOC_ICONS[k]}</span>
@@ -177,59 +310,6 @@ export function DocumentForm({
         />
       </label>
 
-      <div className="flex flex-col gap-2">
-        <span className="font-semibold">{t.photos}</span>
-        <span className="text-sm text-muted">{t.photosHint}</span>
-        <div className="grid grid-cols-2 gap-3">
-          {photos.map((p, i) => {
-            const src = p.pdf ? undefined : p.preview ?? (p.path ? links[p.path] : undefined);
-            return (
-              <div key={p.path ?? p.preview} className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-surface">
-                {p.pdf && (
-                  <span className="flex size-full flex-col items-center justify-center gap-2 p-3 text-center">
-                    <span className="text-5xl">📄</span>
-                    <span dir="auto" className="line-clamp-2 text-xs break-all text-muted">{p.name ?? "PDF"}</span>
-                  </span>
-                )}
-                {src && (
-                  // eslint-disable-next-line @next/next/no-img-element -- private photo
-                  <img src={src} alt="" className="size-full object-cover" />
-                )}
-                <button
-                  type="button"
-                  onClick={() => setPhotos((current) => current.filter((_, j) => j !== i))}
-                  aria-label={t.removePhoto}
-                  className="absolute end-2 top-2 flex size-9 items-center justify-center rounded-full bg-black/60 text-white"
-                >
-                  ✕
-                </button>
-              </div>
-            );
-          })}
-          {photos.length < MAX_PHOTOS && (
-            <button
-              type="button"
-              onClick={() => input.current?.click()}
-              className="flex aspect-[3/4] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-brand text-brand"
-            >
-              <span className="text-3xl">📷 📄</span>
-              <span className="text-sm font-semibold">{t.addPhoto}</span>
-            </button>
-          )}
-        </div>
-        <input
-          ref={input}
-          type="file"
-          accept="image/*,application/pdf"
-          multiple
-          className="hidden"
-          onChange={(e) => {
-            addPhotos(e.target.files);
-            e.target.value = "";
-          }}
-        />
-      </div>
-
       <label className="flex flex-col gap-1">
         <span className="font-semibold">{t.notes}</span>
         <textarea
@@ -249,10 +329,10 @@ export function DocumentForm({
       )}
       <button
         type="submit"
-        disabled={busy}
+        disabled={busy || uploading || reading === "reading"}
         className="min-h-14 rounded-2xl bg-brand text-lg font-semibold text-white shadow-soft disabled:opacity-50"
       >
-        {busy ? t.saving : t.save}
+        {busy ? t.saving : uploading ? t.uploading : reading === "reading" ? t.reading : t.save}
       </button>
     </form>
   );
