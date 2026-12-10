@@ -62,7 +62,17 @@
     "showOriginal": "Show original",
     "showTranslation": "Show translation",
     "bilingual": "Both languages",
-    "translatedFrom": "Translated"
+    "translatedFrom": "Translated",
+    "sendPhoto": "Send a photo",
+    "record": "Record a voice message",
+    "stopAndSend": "Send",
+    "cancel": "Cancel",
+    "recording": "Recording…",
+    "micDenied": "No access to the microphone. Allow it in the browser settings.",
+    "uploadError": "Sending failed. Try again.",
+    "transcribing": "Writing down the recording…",
+    "noSpeech": "No speech in this recording",
+    "photoAlt": "Photo in the chat"
   },
   "home": {
     "welcome": "Welcome",

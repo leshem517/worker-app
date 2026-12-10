@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Avatar } from "@/components/avatar";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { shrinkImage } from "@/lib/image";
 import type { Locale } from "@/i18n/config";
 
 type Option = { value: string; label: string };
@@ -24,21 +25,6 @@ type Props = {
   countries: Option[];
   cities: Option[];
 };
-
-// Shrinks a phone photo to a small square-ish JPEG before upload,
-// so it loads fast on slow connections and fits the 2 MB limit.
-async function shrinkImage(file: File, maxSize = 512): Promise<Blob> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, maxSize / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob failed"))), "image/jpeg", 0.85),
-  );
-}
 
 export function ProfileForm({ lang, t, userId, next, initial, countries, cities }: Props) {
   const router = useRouter();

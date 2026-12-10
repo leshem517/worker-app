@@ -62,7 +62,17 @@
     "showOriginal": "ดูต้นฉบับ",
     "showTranslation": "ดูคำแปล",
     "bilingual": "สองภาษา",
-    "translatedFrom": "แปลแล้ว"
+    "translatedFrom": "แปลแล้ว",
+    "sendPhoto": "ส่งรูปภาพ",
+    "record": "อัดข้อความเสียง",
+    "stopAndSend": "ส่ง",
+    "cancel": "ยกเลิก",
+    "recording": "กำลังอัด…",
+    "micDenied": "ไม่มีสิทธิ์ใช้ไมโครโฟน กรุณาอนุญาตในการตั้งค่าเบราว์เซอร์",
+    "uploadError": "ส่งไม่สำเร็จ ลองอีกครั้ง",
+    "transcribing": "กำลังแปลงเสียงเป็นข้อความ…",
+    "noSpeech": "ไม่มีเสียงพูดในข้อความนี้",
+    "photoAlt": "รูปภาพในแชท"
   },
   "home": {
     "welcome": "ยินดีต้อนรับ",

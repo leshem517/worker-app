@@ -4,6 +4,7 @@ import { isLocale } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { translateMessages } from "@/lib/translate";
+import { transcribeAudio } from "@/lib/transcribe";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const MAX_IDS = 50;
@@ -52,7 +53,8 @@ export async function ensureTranslations(
     const source = (m.source_lang as string | null) ?? null;
     if (cachedText.has(m.id)) {
       result[m.id] = { source, text: cachedText.get(m.id)! };
-    } else if (m.kind !== "text" || !m.body || source === lang || source === "und") {
+    } else if (m.kind === "image" || !m.body || source === lang || source === "und") {
+      // Photos have no text; a voice message is translated once it has a transcript.
       result[m.id] = { source, text: null };
     } else {
       pending.push({ id: m.id, text: m.body as string });
@@ -86,4 +88,59 @@ export async function ensureTranslations(
     }
   }
   return result;
+}
+
+// Anyone in the chat may ask for a missing transcript, but only after this
+// long, so the sender (who asks right away) normally does it, and it's done once.
+const OTHERS_WAIT_MS = 30_000;
+const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
+
+/**
+ * Writes down what was said in a voice message (in the language spoken) and
+ * saves it as the message text, so it can be read and translated like any
+ * other message. Returns the transcript ("" if nothing was said), or null.
+ */
+export async function transcribeVoice(
+  conversationId: string,
+  messageId: string,
+): Promise<string | null> {
+  if (!UUID.test(conversationId) || !UUID.test(messageId)) return null;
+
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return null;
+
+  // Read with the user's own permissions: only members get the message.
+  const { data: m } = await supabase
+    .from("messages")
+    .select("id, kind, body, media_url, sender_id, created_at")
+    .eq("conversation_id", conversationId)
+    .eq("id", messageId)
+    .maybeSingle();
+  if (!m || m.kind !== "voice" || !m.media_url) return null;
+  if (m.body !== null) return m.body as string;
+  const mine = m.sender_id === auth.user.id;
+  const age = Date.now() - new Date(m.created_at as string).getTime();
+  if (!mine && age < OTHERS_WAIT_MS) return null;
+
+  const admin = createAdminClient();
+  const { data: audio, error } = await admin.storage
+    .from("chat-media")
+    .download(m.media_url as string);
+  if (error || !audio || audio.size > MAX_AUDIO_BYTES) {
+    console.error("transcribe: could not read the recording", error?.message);
+    return null;
+  }
+  const fileName = (m.media_url as string).split("/").pop() ?? "voice.webm";
+  const text = await transcribeAudio(audio, fileName);
+  if (text === null) return null;
+
+  const body = text.slice(0, 4000);
+  const { error: saveError } = await admin
+    .from("messages")
+    .update({ body })
+    .eq("id", messageId)
+    .is("body", null);
+  if (saveError) console.error("transcribe: save failed", saveError.message);
+  return body;
 }

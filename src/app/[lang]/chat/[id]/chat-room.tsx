@@ -5,17 +5,12 @@ import { createClient } from "@/lib/supabase/client";
 import { formatMessageTime } from "@/lib/format";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
-import { ensureTranslations, type TranslationMap } from "./actions";
+import { ensureTranslations, transcribeVoice, type TranslationMap } from "./actions";
+import { Composer } from "./composer";
+import { ChatImage, VoicePlayer } from "./media";
+import type { ChatMessage } from "./types";
 
-export type ChatMessage = {
-  id: string;
-  sender_id: string | null;
-  kind: "text" | "voice" | "image";
-  body: string | null;
-  source_lang: string | null;
-  media_url: string | null;
-  created_at: string;
-};
+export type { ChatMessage } from "./types";
 
 type Props = {
   lang: Locale;
@@ -28,8 +23,9 @@ type Props = {
   initialTranslations: TranslationMap;
 };
 
-const COLUMNS = "id, sender_id, kind, body, source_lang, media_url, created_at";
 const BILINGUAL_KEY = "chat-bilingual";
+// A recording whose text hasn't arrived after this long is asked for again.
+const TRANSCRIPT_RETRY_MS = 30_000;
 
 export function ChatRoom({
   lang,
@@ -47,16 +43,18 @@ export function ChatRoom({
   const [showingOriginal, setShowingOriginal] = useState<Set<string>>(new Set());
   // "Both languages": show the translation and the original together.
   const [bilingual, setBilingual] = useState(false);
-  const [draft, setDraft] = useState("");
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const requested = useRef(new Set<string>(Object.keys(initialTranslations)));
+  const transcriptAsked = useRef(new Set<string>());
   const bottom = useRef<HTMLDivElement>(null);
 
   function add(message: ChatMessage) {
     setMessages((current) =>
       current.some((m) => m.id === message.id) ? current : [...current, message],
     );
+  }
+
+  function update(id: string, changes: Partial<ChatMessage>) {
+    setMessages((current) => current.map((m) => (m.id === id ? { ...m, ...changes } : m)));
   }
 
   // Mark the chat as read (removes the "unread" dot in the chat list).
@@ -68,11 +66,13 @@ export function ChatRoom({
       .eq("user_id", myId);
   }
 
-  // Live updates: new messages appear without refreshing the page.
+  // Live updates: new messages appear without refreshing the page, and a
+  // recording's text appears when it's ready.
   useEffect(() => {
     const supabase = createClient();
     let channel: ReturnType<typeof supabase.channel> | null = null;
     let cancelled = false;
+    const filter = `conversation_id=eq.${conversationId}`;
 
     markRead();
     (async () => {
@@ -81,19 +81,14 @@ export function ChatRoom({
       await supabase.realtime.setAuth(data.session.access_token);
       channel = supabase
         .channel(`chat:${conversationId}`)
-        .on(
-          "postgres_changes",
-          {
-            event: "INSERT",
-            schema: "public",
-            table: "messages",
-            filter: `conversation_id=eq.${conversationId}`,
-          },
-          (payload) => {
-            add(payload.new as ChatMessage);
-            markRead();
-          },
-        )
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter }, (payload) => {
+          add(payload.new as ChatMessage);
+          markRead();
+        })
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages", filter }, (payload) => {
+          const changed = payload.new as ChatMessage;
+          update(changed.id, { body: changed.body, source_lang: changed.source_lang });
+        })
         .subscribe();
     })();
 
@@ -116,10 +111,11 @@ export function ChatRoom({
     setBilingual(next);
   }
 
-  // Other people's text messages that have no translation into my language yet.
+  // Other people's messages with text (typed, or a recording's transcript)
+  // that have no translation into my language yet.
   const needsTranslation = (m: ChatMessage) =>
     m.sender_id !== myId &&
-    m.kind === "text" &&
+    m.kind !== "image" &&
     !!m.body &&
     m.source_lang !== lang &&
     !(m.id in translations);
@@ -147,6 +143,23 @@ export function ChatRoom({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run when messages change
   }, [messages]);
 
+  // Old recordings that never got their text (e.g. the sender closed the
+  // app): ask once more.
+  useEffect(() => {
+    const now = Date.now();
+    for (const m of messages) {
+      if (m.kind !== "voice" || m.body !== null || transcriptAsked.current.has(m.id)) continue;
+      if (now - new Date(m.created_at).getTime() < TRANSCRIPT_RETRY_MS) continue;
+      transcriptAsked.current.add(m.id);
+      transcribeVoice(conversationId, m.id)
+        .then((body) => {
+          if (body !== null) update(m.id, { body });
+        })
+        .catch((err) => console.error("transcribe failed:", err));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when messages change
+  }, [messages]);
+
   function toggleOriginal(id: string) {
     setShowingOriginal((current) => {
       const next = new Set(current);
@@ -160,27 +173,6 @@ export function ChatRoom({
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: "end" });
   }, [messages.length]);
-
-  async function send(e: React.FormEvent) {
-    e.preventDefault();
-    const body = draft.trim();
-    if (!body || sending) return;
-    setSending(true);
-    setError(null);
-    const { data, error } = await createClient()
-      .from("messages")
-      .insert({ conversation_id: conversationId, kind: "text", body })
-      .select(COLUMNS)
-      .single();
-    setSending(false);
-    if (error || !data) {
-      console.error("send failed:", error?.message);
-      setError(t.sendError);
-      return;
-    }
-    setDraft("");
-    add(data as ChatMessage);
-  }
 
   return (
     <>
@@ -216,7 +208,9 @@ export function ChatRoom({
                     {(m.sender_id && people[m.sender_id]?.name) || "?"}
                   </bdi>
                 )}
-                <MessageBody
+                {m.kind === "image" && m.media_url && <ChatImage path={m.media_url} alt={t.photoAlt} />}
+                {m.kind === "voice" && m.media_url && <VoicePlayer path={m.media_url} />}
+                <MessageText
                   m={m}
                   mine={mine}
                   t={t}
@@ -236,44 +230,20 @@ export function ChatRoom({
         <div ref={bottom} />
       </div>
 
-      <form onSubmit={send} className="flex items-end gap-2 border-t border-line bg-background p-2">
-        <textarea
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => {
-            // Enter sends on computers; Shift+Enter makes a new line.
-            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-              e.preventDefault();
-              e.currentTarget.form?.requestSubmit();
-            }
-          }}
-          placeholder={t.placeholder}
-          aria-label={t.placeholder}
-          rows={1}
-          maxLength={4000}
-          dir="auto"
-          className="max-h-32 min-h-12 flex-1 resize-none rounded-2xl border-2 border-line bg-background px-4 py-2.5 outline-none focus:border-brand"
-        />
-        <button
-          type="submit"
-          disabled={sending || !draft.trim()}
-          className="h-12 shrink-0 rounded-2xl bg-brand px-4 font-semibold text-white disabled:opacity-50"
-        >
-          {t.send}
-        </button>
-      </form>
-      {error && (
-        <p role="alert" className="bg-red-50 px-4 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">
-          {error}
-        </p>
-      )}
+      <Composer
+        t={t}
+        conversationId={conversationId}
+        onSent={add}
+        onTranscribed={(id, body) => update(id, { body })}
+      />
     </>
   );
 }
 
-// One message's text: the translation (with a button to see the original),
-// or both together in "both languages" mode. My own messages stay as written.
-function MessageBody({
+// A message's text: the translation (with a button to see the original), or
+// both together in "both languages" mode. My own messages stay as written.
+// For a recording, the text is what was said in it.
+function MessageText({
   m,
   mine,
   t,
@@ -292,21 +262,27 @@ function MessageBody({
   showOriginal: boolean;
   onToggle: () => void;
 }) {
-  if (m.kind !== "text") {
-    return <p>{m.kind === "image" ? `📷 ${t.photo}` : `🎤 ${t.voice}`}</p>;
+  const muted = mine ? "text-white/80" : "text-muted";
+  if (m.kind === "image") return null;
+  if (m.kind === "voice" && m.body === null) {
+    return <p className={`mt-1 text-[11px] ${muted}`}>{t.transcribing}</p>;
   }
+  if (m.kind === "voice" && m.body === "") {
+    return <p className={`mt-1 text-[11px] ${muted}`}>{t.noSpeech}</p>;
+  }
+  const small = m.kind === "voice" ? "mt-1 text-sm" : "";
   if (mine || !translation) {
     return (
       <>
-        <p dir="auto" className="whitespace-pre-wrap break-words">{m.body}</p>
-        {pending && <p className="text-[11px] text-muted">{t.translating}</p>}
+        <p dir="auto" className={`whitespace-pre-wrap break-words ${small}`}>{m.body}</p>
+        {pending && <p className={`text-[11px] ${muted}`}>{t.translating}</p>}
       </>
     );
   }
   if (bilingual) {
     return (
       <>
-        <p dir="auto" className="whitespace-pre-wrap break-words">{translation}</p>
+        <p dir="auto" className={`whitespace-pre-wrap break-words ${small}`}>{translation}</p>
         <p
           dir="auto"
           className="mt-1 whitespace-pre-wrap break-words border-t border-line pt-1 text-sm text-muted"
@@ -318,7 +294,7 @@ function MessageBody({
   }
   return (
     <>
-      <p dir="auto" className="whitespace-pre-wrap break-words">
+      <p dir="auto" className={`whitespace-pre-wrap break-words ${small}`}>
         {showOriginal ? m.body : translation}
       </p>
       <button type="button" onClick={onToggle} className="text-[11px] text-brand underline">
