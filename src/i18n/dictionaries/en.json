@@ -146,5 +146,21 @@
     "photo": "Photo",
     "voice": "Voice message",
     "actionError": "That didn't work. Please try again."
+  },
+  "safety": {
+    "report": "Report",
+    "reportMessage": "Report this message",
+    "reportUser": "Report {name}",
+    "reportHint": "Our team will check it. The person won't know who reported.",
+    "reasonPlaceholder": "What happened? (optional)",
+    "send": "Send report",
+    "sent": "Thank you. The report was sent to our team.",
+    "cancel": "Cancel",
+    "block": "Block {name}",
+    "unblock": "Unblock {name}",
+    "blockConfirm": "Block {name}? You won't see their messages, and you can't message each other.",
+    "blockedNotice": "You blocked this person.",
+    "error": "That didn't work. Please try again.",
+    "options": "More options"
   }
 }

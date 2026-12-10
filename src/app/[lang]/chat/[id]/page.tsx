@@ -6,6 +6,7 @@ import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUserAndProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { Avatar } from "@/components/avatar";
+import { UserMenu } from "@/components/safety";
 import { ChatRoom, type ChatMessage } from "./chat-room";
 import type { TranslationMap } from "./actions";
 
@@ -26,7 +27,7 @@ async function ChatParams({ params }: { params: Promise<{ lang: string; id: stri
   const { lang, id } = await params;
   if (!isLocale(lang)) notFound();
   const t = await getDictionary(lang);
-  return <ChatLoader lang={lang} id={id} t={t.chats} groupsT={t.groups} />;
+  return <ChatLoader lang={lang} id={id} t={t.chats} groupsT={t.groups} safetyT={t.safety} />;
 }
 
 async function ChatLoader({
@@ -34,11 +35,13 @@ async function ChatLoader({
   id,
   t,
   groupsT,
+  safetyT,
 }: {
   lang: Locale;
   id: string;
   t: Dictionary["chats"];
   groupsT: Dictionary["groups"];
+  safetyT: Dictionary["safety"];
 }) {
   const { user } = await getCurrentUserAndProfile();
   if (!user) redirect(`/${lang}/login`);
@@ -108,6 +111,17 @@ async function ChatLoader({
     conversation.type === "direct"
       ? (other && people[other]?.name) || "?"
       : conversation.name ?? "?";
+  // Did I block the other person in this personal chat?
+  let blocked = false;
+  if (other) {
+    const { data: block } = await supabase
+      .from("blocks")
+      .select("blocked_user_id")
+      .eq("user_id", user.id)
+      .eq("blocked_user_id", other)
+      .maybeSingle();
+    blocked = !!block;
+  }
   const picture =
     conversation.type === "direct"
       ? (other && people[other]?.avatar) || null
@@ -128,6 +142,9 @@ async function ChatLoader({
           <>
             <Avatar url={picture} name={title} size={40} />
             <bdi className="truncate text-lg font-semibold">{title}</bdi>
+            {other && (
+              <UserMenu myId={user.id} userId={other} name={title} blocked={blocked} t={safetyT} />
+            )}
           </>
         ) : (
           // Groups and communities: tap the name for members and invites.
@@ -156,6 +173,8 @@ async function ChatLoader({
         initialMessages={messages}
         initialTranslations={translations}
         isAdmin={isAdmin}
+        s={safetyT}
+        blocked={blocked}
         initialAdminsOnly={!!conversation.admins_only_post}
         initialPinned={pinned}
         g={{

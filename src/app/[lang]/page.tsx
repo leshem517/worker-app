@@ -49,6 +49,7 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
   const supabase = await createClient();
   const { data } = await supabase.rpc("my_conversations");
   const chats = (data ?? []) as ChatRow[];
+  const { data: isStaff } = await supabase.rpc("is_staff");
   const now = new Date();
 
   function preview(c: ChatRow) {
@@ -65,6 +66,16 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-background px-4 py-3">
         <h1 className="text-2xl font-bold">{t.chats.title}</h1>
         <div className="flex items-center gap-2">
+          {isStaff === true && (
+            <Link
+              href="/he/staff"
+              aria-label="מסך ניהול"
+              title="מסך ניהול"
+              className="flex size-10 items-center justify-center rounded-full text-xl hover:bg-surface"
+            >
+              🛡️
+            </Link>
+          )}
           <Link
             href={`/${lang}/communities`}
             aria-label={t.groups.searchCommunities}

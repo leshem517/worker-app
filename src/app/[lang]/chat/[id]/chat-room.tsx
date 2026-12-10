@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { keepLive } from "@/lib/supabase/live";
 import { Linkify } from "@/components/linkify";
+import { ReportDialog } from "@/components/safety";
 import { formatMessageTime } from "@/lib/format";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
@@ -24,6 +25,8 @@ type Props = {
   initialMessages: ChatMessage[];
   initialTranslations: TranslationMap;
   isAdmin: boolean;
+  s: Dictionary["safety"];
+  blocked: boolean;
   initialAdminsOnly: boolean;
   initialPinned: ChatMessage | null;
   g: { pin: string; unpin: string; pinned: string; photo: string; voice: string; adminsOnlyNotice: string };
@@ -43,6 +46,8 @@ export function ChatRoom({
   initialMessages,
   initialTranslations,
   isAdmin,
+  s,
+  blocked,
   initialAdminsOnly,
   initialPinned,
   g,
@@ -51,6 +56,8 @@ export function ChatRoom({
   const [adminsOnly, setAdminsOnly] = useState(initialAdminsOnly);
   const [pinned, setPinned] = useState<ChatMessage | null>(initialPinned);
   const pinnedIdRef = useRef<string | null>(initialPinned?.id ?? null);
+  // The message being reported, if any.
+  const [reporting, setReporting] = useState<string | null>(null);
   const [messages, setMessages] = useState(initialMessages);
   const [translations, setTranslations] = useState<TranslationMap>(initialTranslations);
   // Messages whose original the reader chose to see instead of the translation.
@@ -366,6 +373,17 @@ export function ChatRoom({
                 <p
                   className={`flex items-center justify-end gap-2 text-[11px] ${mine ? "text-white/80" : "text-muted"}`}
                 >
+                  {!mine && (
+                    <button
+                      type="button"
+                      onClick={() => setReporting(m.id)}
+                      aria-label={s.reportMessage}
+                      title={s.reportMessage}
+                      className="opacity-50 hover:opacity-100"
+                    >
+                      ⚑
+                    </button>
+                  )}
                   {isAdmin && (
                     <button
                       type="button"
@@ -386,7 +404,19 @@ export function ChatRoom({
         <div ref={bottom} />
       </div>
 
-      {adminsOnly && !isAdmin ? (
+      {reporting && (
+        <ReportDialog
+          target={{ type: "message", id: reporting }}
+          title={s.reportMessage}
+          t={s}
+          onClose={() => setReporting(null)}
+        />
+      )}
+      {blocked ? (
+        <p className="border-t border-line bg-background px-4 py-4 text-center text-muted">
+          🚫 {s.blockedNotice}
+        </p>
+      ) : adminsOnly && !isAdmin ? (
         <p className="border-t border-line bg-background px-4 py-4 text-center text-muted">
           🔒 {g.adminsOnlyNotice}
         </p>

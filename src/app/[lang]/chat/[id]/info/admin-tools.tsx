@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Avatar } from "@/components/avatar";
+import { SafetyItems } from "@/components/safety";
+import type { Dictionary } from "@/i18n/dictionaries";
 
 type Role = "owner" | "admin" | "member";
 
@@ -30,26 +32,33 @@ function useAction(errorText: string) {
 const small =
   "min-h-10 rounded-xl border-2 px-3 text-sm font-semibold disabled:opacity-50";
 
-// The "⋯" menu next to a member: make or unmake admin, remove from the group.
+// The "⋯" menu next to a member: report or block them, and for admins also
+// make or unmake admin and remove from the group.
 export function MemberActions({
   conversationId,
+  myId,
   userId,
   name,
   role,
   myRole,
+  blocked,
   labels,
+  safety,
 }: {
   conversationId: string;
+  myId: string;
   userId: string;
   name: string;
   role: Role;
   myRole: Role;
+  blocked: boolean;
   labels: { makeAdmin: string; removeAdmin: string; remove: string; removeConfirm: string; error: string };
+  safety: Dictionary["safety"];
 }) {
   const { busy, error, run } = useAction(labels.error);
-  const isOwner = myRole === "owner";
   // Admins manage regular members; only the owner manages other admins.
-  if (role === "owner" || (role === "admin" && !isOwner)) return null;
+  const canManage =
+    (myRole === "owner" && role !== "owner") || (myRole === "admin" && role === "member");
 
   const supabase = createClient();
   const setRole = (r: "admin" | "member") =>
@@ -62,13 +71,13 @@ export function MemberActions({
   return (
     <details className="relative">
       <summary
-        aria-label="⋯"
+        aria-label={safety.options}
         className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full text-xl hover:bg-surface"
       >
         ⋯
       </summary>
-      <div className="absolute end-0 z-10 mt-1 flex w-48 flex-col gap-2 rounded-xl border border-line bg-background p-2 shadow-lg">
-        {role === "member" ? (
+      <div className="absolute end-0 z-10 mt-1 flex w-60 flex-col gap-2 rounded-xl border border-line bg-background p-2 shadow-lg">
+        {canManage && (role === "member" ? (
           <button type="button" disabled={busy} onClick={() => setRole("admin")} className={`${small} border-brand text-brand`}>
             {labels.makeAdmin}
           </button>
@@ -76,15 +85,18 @@ export function MemberActions({
           <button type="button" disabled={busy} onClick={() => setRole("member")} className={`${small} border-line`}>
             {labels.removeAdmin}
           </button>
+        ))}
+        {canManage && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={remove}
+            className={`${small} border-red-300 text-red-700 dark:text-red-300`}
+          >
+            {labels.remove}
+          </button>
         )}
-        <button
-          type="button"
-          disabled={busy}
-          onClick={remove}
-          className={`${small} border-red-300 text-red-700 dark:text-red-300`}
-        >
-          {labels.remove}
-        </button>
+        <SafetyItems myId={myId} userId={userId} name={name} blocked={blocked} t={safety} />
         {error && (
           <p role="alert" className="text-xs text-red-700 dark:text-red-300">
             {error}

@@ -53,6 +53,10 @@ async function InfoLoader({ lang, id, t }: { lang: Locale; id: string; t: Dictio
   // Not a member (e.g. an open community found in search): nothing to show here.
   if (!me) redirect(`/${lang}/communities`);
 
+  // People I blocked (only my own list is visible to me).
+  const { data: blockRows } = await supabase.from("blocks").select("blocked_user_id");
+  const blockedIds = new Set((blockRows ?? []).map((b) => b.blocked_user_id as string));
+
   const { data: profiles } = await supabase
     .from("profiles")
     .select("id, display_name, avatar_url")
@@ -158,9 +162,12 @@ async function InfoLoader({ lang, id, t }: { lang: Locale; id: string; t: Dictio
                     {m.role === "owner" ? g.roleOwner : g.roleAdmin}
                   </span>
                 )}
-                {isAdmin && m.user_id !== user.id && (
+                {m.user_id !== user.id && (
                   <MemberActions
                     conversationId={id}
+                    myId={user.id}
+                    blocked={blockedIds.has(m.user_id)}
+                    safety={t.safety}
                     userId={m.user_id}
                     name={name}
                     role={m.role}
