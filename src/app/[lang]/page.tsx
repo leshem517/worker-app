@@ -35,7 +35,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const t = await getDictionary(lang);
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col pb-28">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col pb-32">
       <Suspense fallback={<div className="h-64" />}>
         <ChatList lang={lang} t={t} />
       </Suspense>

@@ -20,7 +20,7 @@ export default async function ProfilePage({
   const t = await getDictionary(lang);
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-6 pb-32">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-6 pb-36">
       <Suspense fallback={<div className="h-96" />}>
         <ProfileLoader lang={lang} t={t} searchParams={searchParams} />
       </Suspense>

@@ -19,7 +19,7 @@ export function BottomNav({ lang, labels }: { lang: string; labels: Labels }) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-auto max-w-md rounded-3xl border border-line bg-background/90 px-1 shadow-soft backdrop-blur-md"
+      className="fixed inset-x-3 bottom-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.5rem))] z-20 mx-auto max-w-md rounded-3xl border border-line bg-background/90 px-1 shadow-soft backdrop-blur-md"
     >
       <ul className="flex">
         {tabs.map((tab) => (
