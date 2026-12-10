@@ -64,9 +64,25 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
       <ChatListLive />
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-background px-4 py-3">
         <h1 className="text-2xl font-bold">{t.chats.title}</h1>
-        <Link href={`/${lang}/profile`} aria-label={t.chats.myProfile}>
-          <Avatar url={profile.avatar_url} name={profile.display_name} size={40} />
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            href={`/${lang}/communities`}
+            aria-label={t.groups.searchCommunities}
+            title={t.groups.searchCommunities}
+            className="flex size-10 items-center justify-center rounded-full text-xl hover:bg-surface"
+          >
+            🔍
+          </Link>
+          <Link
+            href={`/${lang}/new`}
+            className="flex h-10 items-center rounded-full bg-brand px-4 font-semibold text-white"
+          >
+            + {t.groups.new}
+          </Link>
+          <Link href={`/${lang}/profile`} aria-label={t.chats.myProfile}>
+            <Avatar url={profile.avatar_url} name={profile.display_name} size={40} />
+          </Link>
+        </div>
       </header>
 
       {chats.length === 0 ? (

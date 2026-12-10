@@ -66,3 +66,16 @@ export function cityName(id: string, lang: Locale): string {
   if (!city) return id;
   return lang === "he" ? city.he : `${city.en} · ${city.he}`;
 }
+
+// Ready-made, sorted choices for drop-down lists.
+export function countryOptions(lang: Locale) {
+  return originCountries
+    .map((code) => ({ value: code as string, label: countryName(code, lang) }))
+    .sort((a, b) => a.label.localeCompare(b.label, lang));
+}
+
+export function cityOptions(lang: Locale) {
+  return cities
+    .map((c) => ({ value: c.id, label: cityName(c.id, lang) }))
+    .sort((a, b) => a.label.localeCompare(b.label, lang));
+}

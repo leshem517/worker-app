@@ -26,17 +26,27 @@ async function ChatParams({ params }: { params: Promise<{ lang: string; id: stri
   const { lang, id } = await params;
   if (!isLocale(lang)) notFound();
   const t = await getDictionary(lang);
-  return <ChatLoader lang={lang} id={id} t={t.chats} />;
+  return <ChatLoader lang={lang} id={id} t={t.chats} groupsT={t.groups} />;
 }
 
-async function ChatLoader({ lang, id, t }: { lang: Locale; id: string; t: Dictionary["chats"] }) {
+async function ChatLoader({
+  lang,
+  id,
+  t,
+  groupsT,
+}: {
+  lang: Locale;
+  id: string;
+  t: Dictionary["chats"];
+  groupsT: Dictionary["groups"];
+}) {
   const { user } = await getCurrentUserAndProfile();
   if (!user) redirect(`/${lang}/login`);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
 
   const supabase = await createClient();
 
-  // The rules only return the chat if I'm a member of it.
+  // The rules only return the chat if I'm a member of it (or it's an open community).
   const { data: conversation } = await supabase
     .from("conversations")
     .select("id, type, name, avatar_url")
@@ -49,6 +59,8 @@ async function ChatLoader({ lang, id, t }: { lang: Locale; id: string; t: Dictio
     .select("user_id")
     .eq("conversation_id", id);
   const memberIds = (memberRows ?? []).map((m) => m.user_id as string);
+  // An open community I haven't joined: join it from the search screen first.
+  if (!memberIds.includes(user.id)) redirect(`/${lang}/communities`);
 
   const { data: profiles } = await supabase
     .from("profiles")
@@ -98,8 +110,27 @@ async function ChatLoader({ lang, id, t }: { lang: Locale; id: string; t: Dictio
           {/* Points "back" in both directions of reading. */}
           {getDirection(lang) === "rtl" ? "→" : "←"}
         </Link>
-        <Avatar url={picture} name={title} size={40} />
-        <bdi className="truncate text-lg font-semibold">{title}</bdi>
+        {conversation.type === "direct" ? (
+          <>
+            <Avatar url={picture} name={title} size={40} />
+            <bdi className="truncate text-lg font-semibold">{title}</bdi>
+          </>
+        ) : (
+          // Groups and communities: tap the name for members and invites.
+          <Link
+            href={`/${lang}/chat/${id}/info`}
+            className="flex min-w-0 flex-1 items-center gap-3 rounded-xl hover:bg-surface"
+          >
+            <Avatar url={picture} name={title} size={40} />
+            <span className="flex min-w-0 flex-col">
+              <bdi className="truncate text-lg font-semibold">{title}</bdi>
+              <span className="truncate text-xs text-muted">
+                {conversation.type === "community" ? "🌍" : "🔒"}{" "}
+                {groupsT.membersCount.replace("{n}", String(memberIds.length))}
+              </span>
+            </span>
+          </Link>
+        )}
       </header>
       <ChatRoom
         lang={lang}
