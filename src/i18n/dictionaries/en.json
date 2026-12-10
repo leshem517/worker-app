@@ -209,10 +209,10 @@
     "expires": "Valid until",
     "noExpiry": "No expiry date",
     "notes": "Notes (optional)",
-    "photos": "Photos",
-    "photosHint": "Take a clear photo of each page (up to 4).",
-    "addPhoto": "Add photo",
-    "removePhoto": "Remove photo",
+    "photos": "Photos and files",
+    "photosHint": "Take a clear photo of each page, or add a PDF file (up to 4, 10 MB each).",
+    "addPhoto": "Add photo or file",
+    "removePhoto": "Remove",
     "save": "Save",
     "saving": "Saving…",
     "edit": "Edit",
@@ -226,6 +226,8 @@
     "expired": "Expired",
     "back": "Back",
     "close": "Close",
-    "count": "{n} documents"
+    "count": "{n} documents",
+    "openFile": "Open file",
+    "tooBig": "This file is too big (up to 10 MB)."
   }
 }

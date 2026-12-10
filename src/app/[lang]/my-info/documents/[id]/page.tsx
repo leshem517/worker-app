@@ -79,7 +79,7 @@ async function DocumentView({ lang, id, t }: { lang: Locale; id: string; t: Dict
             </div>
           )}
         </dl>
-        {doc.files.length > 0 && <DocPhotos paths={doc.files} closeLabel={t.close} />}
+        {doc.files.length > 0 && <DocPhotos paths={doc.files} closeLabel={t.close} openFileLabel={t.openFile} />}
         <DeleteDocument lang={lang} doc={doc} t={t} />
       </div>
     </>

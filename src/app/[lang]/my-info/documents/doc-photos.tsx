@@ -26,7 +26,15 @@ export function useDocLinks(paths: string[]) {
 }
 
 // The photos of one document; tap one to see it full screen.
-export function DocPhotos({ paths, closeLabel }: { paths: string[]; closeLabel: string }) {
+export function DocPhotos({
+  paths,
+  closeLabel,
+  openFileLabel,
+}: {
+  paths: string[];
+  closeLabel: string;
+  openFileLabel: string;
+}) {
   const links = useDocLinks(paths);
   const [open, setOpen] = useState<string | null>(null);
 
@@ -40,7 +48,19 @@ export function DocPhotos({ paths, closeLabel }: { paths: string[]; closeLabel: 
   return (
     <>
       <div className="grid grid-cols-2 gap-3">
-        {paths.map((p) => (
+        {paths.map((p) =>
+          p.toLowerCase().endsWith(".pdf") ? (
+            <a
+              key={p}
+              href={links[p]}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex aspect-[3/4] flex-col items-center justify-center gap-2 rounded-2xl bg-surface font-semibold text-brand shadow-soft"
+            >
+              <span className="text-5xl">📄</span>
+              {openFileLabel}
+            </a>
+          ) : (
           <button
             key={p}
             type="button"
@@ -54,7 +74,8 @@ export function DocPhotos({ paths, closeLabel }: { paths: string[]; closeLabel: 
               <span className="flex size-full items-center justify-center text-muted">…</span>
             )}
           </button>
-        ))}
+          ),
+        )}
       </div>
       {open && (
         <div

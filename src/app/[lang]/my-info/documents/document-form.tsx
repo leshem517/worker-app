@@ -9,7 +9,10 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { useDocLinks } from "./doc-photos";
 
 const MAX_PHOTOS = 4;
-type Photo = { path?: string; blob?: Blob; preview?: string };
+const MAX_BYTES = 10 * 1024 * 1024;
+// A photo or a PDF: already saved (path), or new (blob).
+type Photo = { path?: string; blob?: Blob; preview?: string; pdf?: boolean; name?: string };
+const isPdfPath = (path: string) => path.toLowerCase().endsWith(".pdf");
 
 const field =
   "min-h-12 w-full rounded-xl border-2 border-line bg-background px-3 py-2 outline-none focus:border-brand";
@@ -32,7 +35,9 @@ export function DocumentForm({
   const [number, setNumber] = useState(initial?.number ?? "");
   const [expires, setExpires] = useState(initial?.expires_on ?? "");
   const [notes, setNotes] = useState(initial?.notes ?? "");
-  const [photos, setPhotos] = useState<Photo[]>((initial?.files ?? []).map((path) => ({ path })));
+  const [photos, setPhotos] = useState<Photo[]>(
+    (initial?.files ?? []).map((path) => ({ path, pdf: isPdfPath(path) })),
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -43,6 +48,14 @@ export function DocumentForm({
     const room = MAX_PHOTOS - photos.length;
     const added: Photo[] = [];
     for (const file of Array.from(files).slice(0, room)) {
+      if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+        if (file.size > MAX_BYTES) {
+          setError(t.tooBig);
+          continue;
+        }
+        added.push({ blob: file, pdf: true, name: file.name, preview: crypto.randomUUID() });
+        continue;
+      }
       try {
         // Large enough to read small print, small enough for slow networks.
         const blob = await shrinkImage(file, 2000);
@@ -71,10 +84,10 @@ export function DocumentForm({
           paths.push(p.path);
           continue;
         }
-        const path = `${userId}/${crypto.randomUUID()}.jpg`;
+        const path = `${userId}/${crypto.randomUUID()}.${p.pdf ? "pdf" : "jpg"}`;
         const { error } = await supabase.storage
           .from(DOC_BUCKET)
-          .upload(path, p.blob!, { contentType: "image/jpeg" });
+          .upload(path, p.blob!, { contentType: p.pdf ? "application/pdf" : "image/jpeg" });
         if (error) throw error;
         paths.push(path);
       }
@@ -169,9 +182,15 @@ export function DocumentForm({
         <span className="text-sm text-muted">{t.photosHint}</span>
         <div className="grid grid-cols-2 gap-3">
           {photos.map((p, i) => {
-            const src = p.preview ?? (p.path ? links[p.path] : undefined);
+            const src = p.pdf ? undefined : p.preview ?? (p.path ? links[p.path] : undefined);
             return (
               <div key={p.path ?? p.preview} className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-surface">
+                {p.pdf && (
+                  <span className="flex size-full flex-col items-center justify-center gap-2 p-3 text-center">
+                    <span className="text-5xl">📄</span>
+                    <span dir="auto" className="line-clamp-2 text-xs break-all text-muted">{p.name ?? "PDF"}</span>
+                  </span>
+                )}
                 {src && (
                   // eslint-disable-next-line @next/next/no-img-element -- private photo
                   <img src={src} alt="" className="size-full object-cover" />
@@ -193,7 +212,7 @@ export function DocumentForm({
               onClick={() => input.current?.click()}
               className="flex aspect-[3/4] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-brand text-brand"
             >
-              <span className="text-3xl">📷</span>
+              <span className="text-3xl">📷 📄</span>
               <span className="text-sm font-semibold">{t.addPhoto}</span>
             </button>
           )}
@@ -201,7 +220,7 @@ export function DocumentForm({
         <input
           ref={input}
           type="file"
-          accept="image/*"
+          accept="image/*,application/pdf"
           multiple
           className="hidden"
           onChange={(e) => {
