@@ -37,6 +37,8 @@ export function JoinButton({ lang, how, labels, className }: Props) {
       return;
     }
     router.push(`/${lang}/chat/${conversationId}`);
+    // Ready again if the person comes back to this screen.
+    setBusy(false);
   }
 
   return (

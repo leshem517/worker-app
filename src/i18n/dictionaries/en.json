@@ -38,7 +38,8 @@
     "saving": "Saving…",
     "nameRequired": "Please write your name",
     "photoError": "This photo could not be used. Try another one.",
-    "error": "Something went wrong. Please try again."
+    "error": "Something went wrong. Please try again.",
+    "signedInAs": "Signed in as"
   },
   "chats": {
     "title": "Chats",

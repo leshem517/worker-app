@@ -53,6 +53,12 @@ export function NewGroupForm({ lang, t, countries, cities, defaults }: Props) {
       return;
     }
     router.replace(`/${lang}/chat/${data}/info`);
+    // The app keeps this screen as it was when you come back to it, so clear
+    // it for the next group.
+    setName("");
+    setDescription("");
+    setType("group");
+    setBusy(false);
   }
 
   const choice = (value: "group" | "community", title: string, hint: string, icon: string) => (

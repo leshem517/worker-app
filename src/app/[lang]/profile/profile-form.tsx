@@ -93,6 +93,8 @@ export function ProfileForm({ lang, t, userId, next, initial, countries, cities 
       return;
     }
     router.replace(next ?? `/${lang}`);
+    // The app keeps this screen as it was; make it usable again on return.
+    setBusy(false);
     router.refresh();
   }
 

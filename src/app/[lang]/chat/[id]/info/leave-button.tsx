@@ -29,6 +29,8 @@ export function LeaveButton({ lang, conversationId, userId, labels }: Props) {
       return;
     }
     router.replace(`/${lang}`);
+    // The app keeps this screen as it was; make it usable again on return.
+    setBusy(false);
     router.refresh();
   }
 

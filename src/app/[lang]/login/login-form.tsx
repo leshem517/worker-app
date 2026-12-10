@@ -81,6 +81,8 @@ export function LoginForm({ lang, t }: Props) {
       return;
     }
     router.replace(next ?? `/${lang}`);
+    // The app keeps this screen as it was; make it usable again on return.
+    setBusy(false);
     router.refresh();
   }
 

@@ -84,6 +84,14 @@ async function ProfileLoader({
         cities={cityOptions}
       />
       <div className="mt-4 flex flex-col items-center gap-4 border-t border-line pt-6">
+        {(user.email || user.phone) && (
+          <p className="text-center text-sm text-muted">
+            {t.profile.signedInAs}{" "}
+            <bdi dir="ltr" className="font-semibold text-foreground">
+              {user.email || `+${user.phone}`}
+            </bdi>
+          </p>
+        )}
         <Link href={`/${lang}/language`} className="text-muted underline">
           {t.home.changeLanguage}
         </Link>
