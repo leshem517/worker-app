@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { LogoMark } from "@/components/logo";
 import { LoginForm } from "./login-form";
 
 export default async function LoginPage({ params }: PageProps<"/[lang]/login">) {
@@ -13,7 +14,8 @@ export default async function LoginPage({ params }: PageProps<"/[lang]/login">) 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 px-4 py-10">
       <div className="flex flex-col gap-1 text-center">
-        <p className="text-sm font-medium text-brand">{t.app.name}</p>
+        <span className="mx-auto mb-2"><LogoMark size={72} /></span>
+        <p className="text-sm font-semibold text-brand">{t.app.name}</p>
         <h1 className="text-3xl font-bold">{t.login.title}</h1>
         <p className="text-muted">{t.app.tagline}</p>
       </div>

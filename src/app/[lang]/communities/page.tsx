@@ -1,13 +1,14 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getDirection, isLocale, type Locale } from "@/i18n/config";
+import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUserAndProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { cityName, cityOptions, countryName, countryOptions } from "@/lib/places";
 import { Avatar } from "@/components/avatar";
 import { JoinButton } from "@/components/join-button";
+import { BottomNav } from "@/components/bottom-nav";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -18,20 +19,14 @@ export default async function CommunitiesPage({ params, searchParams }: PageProp
   const t = await getDictionary(lang);
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col">
-      <header className="flex items-center gap-3 border-b border-line bg-background px-3 py-2">
-        <Link
-          href={`/${lang}`}
-          aria-label={t.groups.back}
-          className="rounded-full p-2 text-2xl leading-none hover:bg-surface"
-        >
-          {getDirection(lang) === "rtl" ? "→" : "←"}
-        </Link>
-        <h1 className="text-lg font-semibold">{t.groups.searchCommunities}</h1>
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col pb-24">
+      <header className="px-4 pt-6 pb-2">
+        <h1 className="text-3xl font-bold">🌍 {t.nav.communities}</h1>
       </header>
       <Suspense fallback={<div className="h-96" />}>
         <Search lang={lang} t={t} searchParams={searchParams} />
       </Suspense>
+      <BottomNav lang={lang} labels={t.nav} />
     </main>
   );
 }
@@ -75,7 +70,7 @@ async function Search({ lang, t, searchParams }: { lang: Locale; t: Dictionary; 
 
   return (
     <>
-      <form method="get" className="flex flex-col gap-2 border-b border-line px-4 py-4">
+      <form method="get" className="mx-4 flex flex-col gap-2 rounded-2xl bg-surface p-3 shadow-soft">
         <input
           type="search"
           name="q"
@@ -111,7 +106,7 @@ async function Search({ lang, t, searchParams }: { lang: Locale; t: Dictionary; 
       {results.length === 0 ? (
         <p className="px-4 py-12 text-center text-muted">{g.noResults}</p>
       ) : (
-        <ul className="divide-y divide-line">
+        <ul className="mt-2 flex flex-col px-2">
           {results.map((c) => {
             const name = c.name ?? "?";
             const tags = [
@@ -120,7 +115,7 @@ async function Search({ lang, t, searchParams }: { lang: Locale; t: Dictionary; 
               g.membersCount.replace("{n}", String(c.member_count)),
             ].filter(Boolean);
             return (
-              <li key={c.id} className="flex items-start gap-3 px-4 py-3">
+              <li key={c.id} className="flex items-start gap-3 rounded-2xl px-3 py-3 hover:bg-surface">
                 <Avatar url={c.avatar_url} name={name} size={48} />
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <bdi className="truncate font-semibold">{name}</bdi>

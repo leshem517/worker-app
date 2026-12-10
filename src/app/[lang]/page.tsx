@@ -7,6 +7,8 @@ import { getCurrentUserAndProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { formatChatTime } from "@/lib/format";
 import { Avatar } from "@/components/avatar";
+import { BottomNav } from "@/components/bottom-nav";
+import { Logo } from "@/components/logo";
 import { ShareLinkButton } from "./share-link-button";
 import { ChatListLive } from "./chat-list-live";
 
@@ -33,7 +35,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const t = await getDictionary(lang);
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col pb-24">
       <Suspense fallback={<div className="h-64" />}>
         <ChatList lang={lang} t={t} />
       </Suspense>
@@ -63,8 +65,8 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
   return (
     <>
       <ChatListLive />
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-background px-4 py-3">
-        <h1 className="text-2xl font-bold">{t.chats.title}</h1>
+      <header className="sticky top-0 z-10 flex items-center justify-between bg-background/90 px-4 py-3 backdrop-blur-md">
+        <Logo name={t.app.name} />
         <div className="flex items-center gap-2">
           {isStaff === true && (
             <Link
@@ -77,31 +79,21 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
             </Link>
           )}
           <Link
-            href={`/${lang}/communities`}
-            aria-label={t.groups.searchCommunities}
-            title={t.groups.searchCommunities}
-            className="flex size-10 items-center justify-center rounded-full text-xl hover:bg-surface"
-          >
-            🔍
-          </Link>
-          <Link
             href={`/${lang}/new`}
-            className="flex h-10 items-center rounded-full bg-brand px-4 font-semibold text-white"
+            className="flex h-10 items-center rounded-full bg-brand px-4 font-semibold text-white shadow-soft"
           >
             + {t.groups.new}
-          </Link>
-          <Link href={`/${lang}/profile`} aria-label={t.chats.myProfile}>
-            <Avatar url={profile.avatar_url} name={profile.display_name} size={40} />
           </Link>
         </div>
       </header>
 
+      <h1 className="px-4 pb-2 text-3xl font-bold">{t.chats.title}</h1>
       {chats.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-12 text-center">
           <p className="text-lg text-muted">{t.chats.empty}</p>
         </div>
       ) : (
-        <ul className="flex-1 divide-y divide-line">
+        <ul className="flex flex-1 flex-col px-2">
           {chats.map((c) => {
             const title = c.type === "direct" ? c.other_name ?? "?" : c.name ?? "?";
             const picture = c.type === "direct" ? c.other_avatar : c.avatar_url;
@@ -109,7 +101,7 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
               <li key={c.id}>
                 <Link
                   href={`/${lang}/chat/${c.id}`}
-                  className="flex items-center gap-3 px-4 py-3 hover:bg-surface"
+                  className="flex items-center gap-3 rounded-2xl px-3 py-3 hover:bg-surface"
                 >
                   <Avatar url={picture} name={title} size={52} />
                   <div className="flex min-w-0 flex-1 flex-col">
@@ -123,7 +115,7 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
                       <bdi className={`truncate text-sm ${c.unread ? "text-foreground" : "text-muted"}`}>
                         {preview(c)}
                       </bdi>
-                      {c.unread && <span className="size-2.5 shrink-0 rounded-full bg-brand" aria-hidden="true" />}
+                      {c.unread && <span className="size-3 shrink-0 rounded-full bg-brand shadow-soft" aria-hidden="true" />}
                     </div>
                   </div>
                 </Link>
@@ -133,7 +125,7 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
         </ul>
       )}
 
-      <div className="sticky bottom-0 border-t border-line bg-background px-4 py-4">
+      <div className="mx-4 mt-4 rounded-2xl bg-brand-soft p-4">
         <ShareLinkButton
           lang={lang}
           labels={{
@@ -144,6 +136,7 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
           }}
         />
       </div>
+      <BottomNav lang={lang} labels={t.nav} />
     </>
   );
 }

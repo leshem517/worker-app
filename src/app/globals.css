@@ -5,25 +5,33 @@
   the other languages. Use logical classes (ms-, me-, ps-, pe-, start-, end-,
   text-start) instead of left/right so layouts flip automatically.
   Tailwind's rtl: and ltr: variants are available for special cases.
+
+  Look: modern violet. All colors live here, so the whole app changes together.
 */
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
-  --surface: #f1f5f4;
-  --muted: #52605d;
-  --line: #d4dcda;
-  --brand: #0f766e;
+  --foreground: #1a1530;
+  --surface: #f6f4fc;
+  --muted: #625c78;
+  --line: #e6e1f3;
+  --brand: #6d28d9;
+  --brand-2: #4f46e5;
+  --brand-soft: #ede9fe;
+  --bubble-other: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0b1211;
-    --foreground: #ededed;
-    --surface: #17211f;
-    --muted: #a3b1ae;
-    --line: #2c3a37;
-    --brand: #14b8a6;
+    --background: #110d1c;
+    --foreground: #eeeaf8;
+    --surface: #1a1528;
+    --muted: #a9a2c2;
+    --line: #2e2745;
+    --brand: #8b5cf6;
+    --brand-2: #6366f1;
+    --brand-soft: #2a2048;
+    --bubble-other: #231d36;
   }
 }
 
@@ -34,12 +42,47 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+  --color-brand-soft: var(--brand-soft);
+  --color-bubble-other: var(--bubble-other);
   --font-sans: var(--font-latin), var(--font-hebrew), var(--font-devanagari),
     var(--font-thai), var(--font-sinhala), system-ui, sans-serif;
+}
+
+/* The app's signature violet-to-indigo gradient. */
+@utility bg-brand-gradient {
+  background-image: linear-gradient(135deg, var(--brand), var(--brand-2));
+}
+
+/* Soft, layered shadow for cards and bubbles. */
+@utility shadow-soft {
+  box-shadow:
+    0 1px 2px rgb(40 20 90 / 0.06),
+    0 4px 14px rgb(40 20 90 / 0.07);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+/* Solid brand buttons get the gradient everywhere, automatically. */
+.bg-brand {
+  background-image: linear-gradient(135deg, var(--brand), var(--brand-2));
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    color 150ms,
+    opacity 150ms,
+    transform 150ms;
+}
+button:active:not(:disabled),
+a:active {
+  transform: scale(0.97);
 }

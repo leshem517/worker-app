@@ -170,5 +170,26 @@
     "blockedNotice": "You blocked this person.",
     "error": "That didn't work. Please try again.",
     "options": "More options"
+  },
+  "nav": {
+    "chats": "Chats",
+    "communities": "Communities",
+    "myInfo": "My info",
+    "profile": "Profile"
+  },
+  "myInfo": {
+    "title": "My info",
+    "intro": "Soon you'll keep all your important information here, safely and in your language.",
+    "soon": "Coming soon",
+    "documents": "Documents",
+    "documentsHint": "Passport, visa and work permit, always with you",
+    "addresses": "Addresses",
+    "addressesHint": "Home, work and important places",
+    "salary": "Salary",
+    "salaryHint": "Check your pay slip and your rights",
+    "ravKav": "Rav-Kav",
+    "ravKavHint": "Your bus and train card",
+    "alerts": "Reminders",
+    "alertsHint": "Before your visa or documents expire"
   }
 }

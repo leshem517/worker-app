@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getDirection, isLocale, type Locale } from "@/i18n/config";
+import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUserAndProfile } from "@/lib/profile";
 import { cities, cityName, countryName, originCountries } from "@/lib/places";
 import { safeNextPath } from "@/lib/format";
 import { ProfileForm } from "./profile-form";
+import { BottomNav } from "@/components/bottom-nav";
 import { SignOutButton } from "../sign-out-button";
 
 // Create or edit your profile. New users land here right after signing in.
@@ -19,7 +20,7 @@ export default async function ProfilePage({
   const t = await getDictionary(lang);
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-6">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 pt-6 pb-28">
       <Suspense fallback={<div className="h-96" />}>
         <ProfileLoader lang={lang} t={t} searchParams={searchParams} />
       </Suspense>
@@ -50,14 +51,7 @@ async function ProfileLoader({
 
   return (
     <>
-      {profile && (
-        <Link
-          href={`/${lang}`}
-          className="self-start rounded-full px-2 py-1 text-brand hover:bg-surface"
-        >
-          {getDirection(lang) === "rtl" ? "→" : "←"} {t.chats.title}
-        </Link>
-      )}
+      {profile && <BottomNav lang={lang} labels={t.nav} />}
       <div className="flex flex-col gap-2 text-center">
         <h1 className="text-3xl font-bold">{profile ? t.profile.titleEdit : t.profile.titleNew}</h1>
         <p className="text-muted">{t.profile.intro}</p>

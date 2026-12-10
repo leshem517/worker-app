@@ -386,8 +386,8 @@ export function ChatRoom({
           return (
             <div key={m.id} id={`msg-${m.id}`} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
               <div
-                className={`max-w-[80%] rounded-2xl px-3 py-2 shadow-sm ${
-                  mine ? "bg-brand text-white" : "bg-background"
+                className={`max-w-[80%] rounded-3xl px-3.5 py-2 shadow-soft ${
+                  mine ? "rounded-ee-md bg-brand text-white" : "rounded-es-md bg-bubble-other"
                 }`}
               >
                 {showName && (

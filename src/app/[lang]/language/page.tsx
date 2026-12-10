@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDirection, isLocale, localeNames, locales } from "@/i18n/config";
+import { LogoMark } from "@/components/logo";
 import { getDictionary } from "@/i18n/dictionaries";
 
 // First screen: pick a language. Each button shows the language in its own
@@ -23,7 +24,8 @@ export default async function LanguagePage({
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 px-4 py-10">
       <div className="flex flex-col gap-1 text-center">
-        <p className="text-sm font-medium text-brand">{t.app.name}</p>
+        <span className="mx-auto mb-2"><LogoMark size={72} /></span>
+        <p className="text-sm font-semibold text-brand">{t.app.name}</p>
         {titles.map(({ code, title }) => (
           <p
             key={code}
