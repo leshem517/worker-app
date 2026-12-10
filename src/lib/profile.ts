@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { io } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
@@ -15,13 +16,20 @@ export type Profile = {
 // The signed-in user and their profile (null if they haven't made one yet).
 // Returns null for the user when nobody is signed in.
 // Must be called inside a <Suspense> boundary.
-export async function getCurrentUserAndProfile() {
+// Asked once per page load, however many parts of the page need it.
+export const getCurrentUserAndProfile = cache(async () => {
   await io(); // reads the sign-in, so it runs per request
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { user: null, profile: null };
+  // Checks the sign-in's signature here, without a trip to the sign-in server.
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) return { user: null, profile: null };
+  const user = {
+    id: claims.sub,
+    email: (claims.email as string | undefined) || null,
+    phone: (claims.phone as string | undefined) || null,
+    user_metadata: (claims.user_metadata ?? {}) as Record<string, unknown>,
+  };
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -30,4 +38,4 @@ export async function getCurrentUserAndProfile() {
     .maybeSingle<Profile>();
 
   return { user, profile };
-}
+});

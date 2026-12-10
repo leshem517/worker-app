@@ -38,8 +38,9 @@ async function refreshSession(request: NextRequest) {
     },
   );
 
-  // Do not remove: this call refreshes an expiring sign-in.
-  await supabase.auth.getUser();
+  // Do not remove: this call refreshes an expiring sign-in. It checks the
+  // sign-in's signature locally, so pages don't wait for the sign-in server.
+  await supabase.auth.getClaims();
   return response;
 }
 
