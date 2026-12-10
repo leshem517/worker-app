@@ -10,7 +10,7 @@ const SYSTEM = `You help foreign workers in Israel keep their personal documents
 
 You get a photo or PDF of one document. Read it and fill in:
 - "kind": one of passport, visa, work_permit, insurance, id_card, other.
-- "title": only when kind is "other": a short name for the document in English (max 6 words); otherwise "".
+- "title": only when kind is "other": a short name for the document in the reader's language (given below; max 6 words); otherwise "".
 - "expires_on": the date the document stops being valid ("date of expiry", "valid until", "expiry"), as YYYY-MM-DD; "" if there is none or you can't read it. Never use the date of issue or birth. Mind day/month order used on the document.
 - "number": the document's own number (passport no., visa no., permit no., policy no.); "" if none.
 
@@ -34,7 +34,7 @@ let client: Anthropic | null = null;
 export async function readDocument(file: {
   base64: string;
   mediaType: "image/jpeg" | "image/png" | "image/webp" | "application/pdf";
-}): Promise<DocumentReading | null> {
+}, language = "English"): Promise<DocumentReading | null> {
   client ??= new Anthropic();
   try {
     const content =
@@ -48,7 +48,7 @@ export async function readDocument(file: {
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       system: SYSTEM,
-      messages: [{ role: "user", content: [content, { type: "text", text: "Read this document." }] }],
+      messages: [{ role: "user", content: [content, { type: "text", text: `Read this document. The reader's language: ${language}.` }] }],
     });
     const out = response.parsed_output;
     if (response.stop_reason === "refusal" || !out) {

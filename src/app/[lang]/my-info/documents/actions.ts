@@ -10,7 +10,9 @@ const MAX_BYTES = 10 * 1024 * 1024;
  * Reads a just-uploaded document photo or PDF (type, expiry date, number), so
  * the form can be filled in for the person. Only their own files can be read.
  */
-export async function readUploadedDocument(path: string): Promise<DocumentReading | null> {
+const LANGUAGES: Record<string, string> = { en: "English", he: "Hebrew", hi: "Hindi", th: "Thai", si: "Sinhala" };
+
+export async function readUploadedDocument(path: string, lang: string): Promise<DocumentReading | null> {
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims?.sub;
@@ -24,5 +26,5 @@ export async function readUploadedDocument(path: string): Promise<DocumentReadin
   }
   const pdf = path.toLowerCase().endsWith(".pdf");
   const base64 = Buffer.from(await file.arrayBuffer()).toString("base64");
-  return readDocument({ base64, mediaType: pdf ? "application/pdf" : "image/jpeg" });
+  return readDocument({ base64, mediaType: pdf ? "application/pdf" : "image/jpeg" }, LANGUAGES[lang] ?? "English");
 }

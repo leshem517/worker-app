@@ -64,7 +64,7 @@ export function DocumentForm({
   // Fill in what's still empty from the document itself.
   async function readDetails(path: string) {
     setReading("reading");
-    const found = await readUploadedDocument(path).catch(() => null);
+    const found = await readUploadedDocument(path, lang).catch(() => null);
     if (!found) {
       setReading("failed");
       return;
