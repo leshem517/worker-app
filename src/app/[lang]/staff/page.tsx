@@ -36,6 +36,8 @@ type Message = {
   body: string | null;
   media_url: string | null;
   deleted_at: string | null;
+  deleted_by: string | null;
+  deleted_role: string | null;
   created_at: string;
 };
 
@@ -62,10 +64,22 @@ async function Staff() {
   const { data: messageRows } = messageIds.length
     ? await supabase
         .from("messages")
-        .select("id, conversation_id, sender_id, kind, body, media_url, deleted_at, created_at")
+        .select("id, conversation_id, sender_id, kind, body, media_url, deleted_at, deleted_by, deleted_role, created_at")
         .in("id", messageIds)
     : { data: [] };
   const messages = new Map(((messageRows ?? []) as Message[]).map((m) => [m.id, m]));
+  // Deleted messages: their content is kept in the staff-only archive.
+  const deletedIds = [...messages.values()].filter((m) => m.deleted_at).map((m) => m.id);
+  const { data: archiveRows } = deletedIds.length
+    ? await supabase.from("message_archive").select("message_id, body, media_url").in("message_id", deletedIds)
+    : { data: [] };
+  for (const a of archiveRows ?? []) {
+    const m = messages.get(a.message_id as string);
+    if (m) {
+      m.body = a.body as string | null;
+      m.media_url = a.media_url as string | null;
+    }
+  }
   const conversationIds = [...new Set([...messages.values()].map((m) => m.conversation_id))];
   const { data: convRows } = conversationIds.length
     ? await supabase.from("conversations").select("id, type, name").in("id", conversationIds)
@@ -84,7 +98,10 @@ async function Staff() {
     if (r.reporter_id) peopleIds.add(r.reporter_id);
     if (r.target_type === "user") peopleIds.add(r.target_id);
   }
-  for (const m of messages.values()) if (m.sender_id) peopleIds.add(m.sender_id);
+  for (const m of messages.values()) {
+    if (m.sender_id) peopleIds.add(m.sender_id);
+    if (m.deleted_by) peopleIds.add(m.deleted_by);
+  }
   for (const b of banRows ?? []) peopleIds.add(b.user_id as string);
   const { data: profileRows } = peopleIds.size
     ? await supabase.from("profiles").select("id, display_name").in("id", [...peopleIds])
@@ -186,7 +203,16 @@ async function Staff() {
                       {conv?.type === "direct" ? "צ׳אט אישי" : <>בקבוצה <bdi>{(conv?.name as string) ?? "?"}</bdi></>}
                       {" · "}
                       {when(m.created_at)}
-                      {m.deleted_at && <span className="text-red-700"> · הוסרה</span>}
+                      {m.deleted_at && (
+                        <span className="text-red-700">
+                          {" · "}
+                          {m.deleted_role === "staff"
+                            ? "הוסרה על ידי הצוות"
+                            : m.deleted_role === "admin"
+                              ? <>נמחקה על ידי המנהל <bdi>{nameOf(m.deleted_by)}</bdi></>
+                              : "נמחקה על ידי השולח"}
+                        </span>
+                      )}
                     </p>
                     {m.kind === "image" && link && (
                       // eslint-disable-next-line @next/next/no-img-element -- short-lived private link

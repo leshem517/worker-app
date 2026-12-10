@@ -77,7 +77,15 @@
     "close": "වසන්න",
     "imageTranslating": "ඡායාරූපයේ ඇති අකුරු පරිවර්තනය වෙමින්…",
     "imageTranslation": "ඡායාරූපයේ ඇති අකුරුවල පරිවර්තනය",
-    "imageNoText": "මෙම ඡායාරූපයේ පරිවර්තනය කිරීමට අකුරු නැත"
+    "imageNoText": "මෙම ඡායාරූපයේ පරිවර්තනය කිරීමට අකුරු නැත",
+    "messageOptions": "පණිවිඩ විකල්ප",
+    "deleteForMe": "මට පමණක් මකන්න",
+    "deleteForEveryone": "සියලු දෙනාටම මකන්න",
+    "deleteConfirm": "මෙම පණිවිඩය සියලු දෙනාටම මකන්නද?",
+    "deletedByMe": "ඔබ මෙම පණිවිඩය මැකුවා",
+    "deletedBySender": "{name} මෙම පණිවිඩය මැකුවා",
+    "deletedByAdmin": "පරිපාලක {name} විසින් මකා ඇත",
+    "deletedByStaff": "යෙදුම් කණ්ඩායම විසින් ඉවත් කරන ලදී"
   },
   "home": {
     "welcome": "සාදරයෙන් පිළිගනිමු",

@@ -57,7 +57,7 @@ export function ReportActions({
           disabled={busy}
           onClick={() =>
             run(
-              () => supabase.from("messages").update({ deleted_at: new Date().toISOString() }).eq("id", messageId),
+              () => supabase.rpc("delete_message", { p_message: messageId, p_for_everyone: true }),
               "להסיר את ההודעה? היא תיעלם מהצ׳אט אצל כולם.",
             )
           }

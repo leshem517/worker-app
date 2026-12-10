@@ -77,7 +77,15 @@
     "close": "बंद करें",
     "imageTranslating": "फ़ोटो के शब्दों का अनुवाद हो रहा है…",
     "imageTranslation": "फ़ोटो के शब्दों का अनुवाद",
-    "imageNoText": "इस फ़ोटो में अनुवाद के लिए कोई शब्द नहीं है"
+    "imageNoText": "इस फ़ोटो में अनुवाद के लिए कोई शब्द नहीं है",
+    "messageOptions": "संदेश विकल्प",
+    "deleteForMe": "मेरे लिए हटाएँ",
+    "deleteForEveryone": "सभी के लिए हटाएँ",
+    "deleteConfirm": "यह संदेश सभी के लिए हटाएँ?",
+    "deletedByMe": "आपने यह संदेश हटा दिया",
+    "deletedBySender": "{name} ने यह संदेश हटा दिया",
+    "deletedByAdmin": "एडमिन {name} ने हटाया",
+    "deletedByStaff": "ऐप टीम द्वारा हटाया गया"
   },
   "home": {
     "welcome": "स्वागत है",

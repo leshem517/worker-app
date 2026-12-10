@@ -58,6 +58,8 @@ export function ChatRoom({
   const pinnedIdRef = useRef<string | null>(initialPinned?.id ?? null);
   // The message being reported, if any.
   const [reporting, setReporting] = useState<string | null>(null);
+  // The message whose "⋯" menu is open, if any.
+  const [menuFor, setMenuFor] = useState<ChatMessage | null>(null);
   const [messages, setMessages] = useState(initialMessages);
   const [translations, setTranslations] = useState<TranslationMap>(initialTranslations);
   // Messages whose original the reader chose to see instead of the translation.
@@ -117,6 +119,39 @@ export function ChatRoom({
     else showPinned(id);
   }
 
+  async function deleteMessage(m: ChatMessage, forEveryone: boolean) {
+    if (forEveryone && !window.confirm(t.deleteConfirm)) return;
+    setMenuFor(null);
+    const { error } = await createClient().rpc("delete_message", {
+      p_message: m.id,
+      p_for_everyone: forEveryone,
+    });
+    if (error) {
+      console.error("delete failed:", error.message);
+      return;
+    }
+    if (forEveryone) {
+      update(m.id, {
+        body: null,
+        media_url: null,
+        deleted_at: new Date().toISOString(),
+        deleted_by: myId,
+        deleted_role: m.sender_id === myId ? "sender" : "admin",
+      });
+      if (pinned?.id === m.id) showPinned(null);
+    } else {
+      setMessages((current) => current.filter((x) => x.id !== m.id));
+    }
+  }
+
+  function deletedText(m: ChatMessage) {
+    const who = (m.deleted_by && people[m.deleted_by]?.name) || "?";
+    if (m.deleted_role === "staff") return t.deletedByStaff;
+    if (m.deleted_by === myId) return t.deletedByMe;
+    if (m.deleted_role === "admin") return t.deletedByAdmin.replace("{name}", who);
+    return t.deletedBySender.replace("{name}", who);
+  }
+
   function jumpTo(id: string) {
     document.getElementById(`msg-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
   }
@@ -151,7 +186,7 @@ export function ChatRoom({
       if (missed?.length) markRead();
 
       // Recordings whose text may have arrived while we weren't listening.
-      const waiting = current.filter((m) => m.kind === "voice" && m.body === null).map((m) => m.id);
+      const waiting = current.filter((m) => m.kind === "voice" && m.body === null && !m.deleted_at).map((m) => m.id);
       if (waiting.length) {
         const { data: done } = await supabase
           .from("messages")
@@ -187,7 +222,14 @@ export function ChatRoom({
           })
           .on("postgres_changes", { event: "UPDATE", schema: "public", table: "messages", filter }, (payload) => {
             const changed = payload.new as ChatMessage;
-            update(changed.id, { body: changed.body, source_lang: changed.source_lang });
+            update(changed.id, {
+              body: changed.body,
+              source_lang: changed.source_lang,
+              media_url: changed.media_url,
+              deleted_at: changed.deleted_at,
+              deleted_by: changed.deleted_by,
+              deleted_role: changed.deleted_role,
+            });
           })
           .on(
             "postgres_changes",
@@ -222,6 +264,7 @@ export function ChatRoom({
   // that have no translation into my language yet.
   const needsTranslation = (m: ChatMessage) =>
     m.sender_id !== myId &&
+    !m.deleted_at &&
     m.kind !== "image" &&
     !!m.body &&
     m.source_lang !== lang &&
@@ -255,7 +298,7 @@ export function ChatRoom({
   useEffect(() => {
     const now = Date.now();
     for (const m of messages) {
-      if (m.kind !== "voice" || m.body !== null || transcriptAsked.current.has(m.id)) continue;
+      if (m.kind !== "voice" || m.body !== null || m.deleted_at || transcriptAsked.current.has(m.id)) continue;
       if (now - new Date(m.created_at).getTime() < TRANSCRIPT_RETRY_MS) continue;
       transcriptAsked.current.add(m.id);
       transcribeVoice(conversationId, m.id)
@@ -352,6 +395,9 @@ export function ChatRoom({
                     {(m.sender_id && people[m.sender_id]?.name) || "?"}
                   </bdi>
                 )}
+                {m.deleted_at && (
+                  <p className={`italic ${mine ? "text-white/80" : "text-muted"}`}>🚫 {deletedText(m)}</p>
+                )}
                 {m.kind === "image" && m.media_url && (
                   <ChatImage
                     path={m.media_url}
@@ -360,7 +406,7 @@ export function ChatRoom({
                   />
                 )}
                 {m.kind === "voice" && m.media_url && <VoicePlayer path={m.media_url} />}
-                <MessageText
+                {!m.deleted_at && <MessageText
                   m={m}
                   mine={mine}
                   t={t}
@@ -369,32 +415,19 @@ export function ChatRoom({
                   bilingual={bilingual}
                   showOriginal={showingOriginal.has(m.id)}
                   onToggle={() => toggleOriginal(m.id)}
-                />
+                />}
                 <p
                   className={`flex items-center justify-end gap-2 text-[11px] ${mine ? "text-white/80" : "text-muted"}`}
                 >
-                  {!mine && (
-                    <button
-                      type="button"
-                      onClick={() => setReporting(m.id)}
-                      aria-label={s.reportMessage}
-                      title={s.reportMessage}
-                      className="opacity-50 hover:opacity-100"
-                    >
-                      ⚑
-                    </button>
-                  )}
-                  {isAdmin && (
-                    <button
-                      type="button"
-                      onClick={() => setPin(pinned?.id === m.id ? null : m.id)}
-                      aria-label={pinned?.id === m.id ? g.unpin : g.pin}
-                      title={pinned?.id === m.id ? g.unpin : g.pin}
-                      className={pinned?.id === m.id ? "" : "opacity-50 hover:opacity-100"}
-                    >
-                      📌
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => setMenuFor(m)}
+                    aria-label={t.messageOptions}
+                    title={t.messageOptions}
+                    className="px-1 text-sm leading-none opacity-60 hover:opacity-100"
+                  >
+                    {pinned?.id === m.id ? "📌" : "⋯"}
+                  </button>
                   {formatMessageTime(m.created_at, lang)}
                 </p>
               </div>
@@ -404,6 +437,65 @@ export function ChatRoom({
         <div ref={bottom} />
       </div>
 
+      {menuFor && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.messageOptions}
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center"
+          onClick={(e) => e.target === e.currentTarget && setMenuFor(null)}
+        >
+          <div className="flex w-full max-w-sm flex-col gap-2 rounded-t-2xl bg-background p-4 shadow-xl sm:rounded-2xl">
+            {isAdmin && !menuFor.deleted_at && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPin(pinned?.id === menuFor.id ? null : menuFor.id);
+                  setMenuFor(null);
+                }}
+                className="min-h-12 rounded-xl border-2 border-line text-start px-4"
+              >
+                📌 {pinned?.id === menuFor.id ? g.unpin : g.pin}
+              </button>
+            )}
+            {menuFor.sender_id !== myId && !menuFor.deleted_at && (
+              <button
+                type="button"
+                onClick={() => {
+                  setReporting(menuFor.id);
+                  setMenuFor(null);
+                }}
+                className="min-h-12 rounded-xl border-2 border-line text-start px-4"
+              >
+                ⚑ {s.reportMessage}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => deleteMessage(menuFor, false)}
+              className="min-h-12 rounded-xl border-2 border-line text-start px-4"
+            >
+              🗑️ {t.deleteForMe}
+            </button>
+            {!menuFor.deleted_at && (menuFor.sender_id === myId || (isAdmin && isGroup)) && (
+              <button
+                type="button"
+                onClick={() => deleteMessage(menuFor, true)}
+                className="min-h-12 rounded-xl border-2 border-red-300 text-start px-4 text-red-700 dark:text-red-300"
+              >
+                🗑️ {t.deleteForEveryone}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setMenuFor(null)}
+              className="min-h-12 rounded-xl text-muted"
+            >
+              {t.cancel}
+            </button>
+          </div>
+        </div>
+      )}
       {reporting && (
         <ReportDialog
           target={{ type: "message", id: reporting }}

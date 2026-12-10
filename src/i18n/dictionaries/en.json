@@ -77,7 +77,15 @@
     "close": "Close",
     "imageTranslating": "Translating the text in the photo…",
     "imageTranslation": "Text in the photo, translated",
-    "imageNoText": "No text to translate in this photo"
+    "imageNoText": "No text to translate in this photo",
+    "messageOptions": "Message options",
+    "deleteForMe": "Delete for me",
+    "deleteForEveryone": "Delete for everyone",
+    "deleteConfirm": "Delete this message for everyone?",
+    "deletedByMe": "You deleted this message",
+    "deletedBySender": "{name} deleted this message",
+    "deletedByAdmin": "Deleted by admin {name}",
+    "deletedByStaff": "Removed by the app team"
   },
   "home": {
     "welcome": "Welcome",

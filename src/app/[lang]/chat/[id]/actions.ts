@@ -140,7 +140,8 @@ export async function transcribeVoice(
     .from("messages")
     .update({ body })
     .eq("id", messageId)
-    .is("body", null);
+    .is("body", null)
+    .is("deleted_at", null);
   if (saveError) console.error("transcribe: save failed", saveError.message);
   return body;
 }

@@ -7,6 +7,7 @@ import { getCurrentUserAndProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { Avatar } from "@/components/avatar";
 import { UserMenu } from "@/components/safety";
+import { MESSAGE_COLUMNS } from "./types";
 import { ChatRoom, type ChatMessage } from "./chat-room";
 import type { TranslationMap } from "./actions";
 
@@ -77,7 +78,7 @@ async function ChatLoader({
 
   const { data: latest } = await supabase
     .from("messages")
-    .select("id, sender_id, kind, body, source_lang, media_url, created_at")
+    .select(MESSAGE_COLUMNS)
     .eq("conversation_id", id)
     .order("created_at", { ascending: false })
     .limit(PAGE_SIZE);
@@ -89,7 +90,7 @@ async function ChatLoader({
   if (pinnedId && !pinned) {
     const { data } = await supabase
       .from("messages")
-      .select("id, sender_id, kind, body, source_lang, media_url, created_at")
+      .select(MESSAGE_COLUMNS)
       .eq("id", pinnedId)
       .maybeSingle();
     pinned = (data as ChatMessage | null) ?? null;

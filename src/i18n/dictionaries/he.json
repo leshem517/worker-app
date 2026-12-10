@@ -77,7 +77,15 @@
     "close": "סגירה",
     "imageTranslating": "מתרגם את הטקסט שבתמונה…",
     "imageTranslation": "תרגום הטקסט שבתמונה",
-    "imageNoText": "אין בתמונה טקסט לתרגום"
+    "imageNoText": "אין בתמונה טקסט לתרגום",
+    "messageOptions": "אפשרויות להודעה",
+    "deleteForMe": "מחיקה אצלי",
+    "deleteForEveryone": "מחיקה אצל כולם",
+    "deleteConfirm": "למחוק את ההודעה אצל כולם?",
+    "deletedByMe": "מחקת את ההודעה הזו",
+    "deletedBySender": "{name} מחק/ה את ההודעה",
+    "deletedByAdmin": "נמחקה על ידי המנהל {name}",
+    "deletedByStaff": "הוסרה על ידי צוות האפליקציה"
   },
   "home": {
     "welcome": "ברוכים הבאים",

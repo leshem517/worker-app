@@ -77,7 +77,15 @@
     "close": "ปิด",
     "imageTranslating": "กำลังแปลข้อความในรูป…",
     "imageTranslation": "คำแปลข้อความในรูป",
-    "imageNoText": "ไม่มีข้อความในรูปนี้ให้แปล"
+    "imageNoText": "ไม่มีข้อความในรูปนี้ให้แปล",
+    "messageOptions": "ตัวเลือกข้อความ",
+    "deleteForMe": "ลบสำหรับฉัน",
+    "deleteForEveryone": "ลบสำหรับทุกคน",
+    "deleteConfirm": "ลบข้อความนี้สำหรับทุกคนหรือไม่?",
+    "deletedByMe": "คุณลบข้อความนี้แล้ว",
+    "deletedBySender": "{name} ลบข้อความนี้แล้ว",
+    "deletedByAdmin": "ถูกลบโดยผู้ดูแล {name}",
+    "deletedByStaff": "ถูกลบโดยทีมงานแอป"
   },
   "home": {
     "welcome": "ยินดีต้อนรับ",
