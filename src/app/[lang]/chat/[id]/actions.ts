@@ -3,7 +3,7 @@
 import { isLocale } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { translateMessages } from "@/lib/translate";
+import { translateImageText, translateMessages } from "@/lib/translate";
 import { transcribeAudio } from "@/lib/transcribe";
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -143,4 +143,66 @@ export async function transcribeVoice(
     .is("body", null);
   if (saveError) console.error("transcribe: save failed", saveError.message);
   return body;
+}
+
+const IMAGE_TYPES = {
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+} as const;
+
+/**
+ * Translates the text in a photo into `lang` (done once and saved).
+ * Returns the translation, "" if there's no text to translate, or null on failure.
+ */
+export async function translateImage(
+  conversationId: string,
+  messageId: string,
+  lang: string,
+): Promise<string | null> {
+  if (!isLocale(lang) || !UUID.test(conversationId) || !UUID.test(messageId)) return null;
+
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return null;
+
+  // Read with the user's own permissions: only members get the message.
+  const { data: m } = await supabase
+    .from("messages")
+    .select("id, kind, media_url")
+    .eq("conversation_id", conversationId)
+    .eq("id", messageId)
+    .maybeSingle();
+  if (!m || m.kind !== "image" || !m.media_url) return null;
+
+  const { data: cached } = await supabase
+    .from("translations")
+    .select("text")
+    .eq("message_id", messageId)
+    .eq("lang", lang)
+    .maybeSingle();
+  if (cached) return cached.text as string;
+
+  const path = m.media_url as string;
+  const extension = path.split(".").pop()?.toLowerCase() ?? "";
+  const mediaType = IMAGE_TYPES[extension as keyof typeof IMAGE_TYPES];
+  if (!mediaType) return null;
+
+  const admin = createAdminClient();
+  const { data: file, error } = await admin.storage.from("chat-media").download(path);
+  if (error || !file) {
+    console.error("image translate: could not read the photo", error?.message);
+    return null;
+  }
+  const base64 = Buffer.from(await file.arrayBuffer()).toString("base64");
+  const text = await translateImageText({ base64, mediaType }, lang);
+  if (text === null) return null;
+
+  // Saved even when empty, so the photo isn't sent for reading again.
+  const { error: saveError } = await admin
+    .from("translations")
+    .upsert({ message_id: messageId, lang, text }, { onConflict: "message_id,lang", ignoreDuplicates: true });
+  if (saveError) console.error("image translate: save failed", saveError.message);
+  return text;
 }

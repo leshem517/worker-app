@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { formatMessageTime } from "@/lib/format";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
-import { ensureTranslations, transcribeVoice, type TranslationMap } from "./actions";
+import { ensureTranslations, transcribeVoice, translateImage, type TranslationMap } from "./actions";
 import { Composer } from "./composer";
 import { ChatImage, VoicePlayer } from "./media";
 import type { ChatMessage } from "./types";
@@ -169,6 +169,14 @@ export function ChatRoom({
     });
   }
 
+  const imageLabels = {
+    alt: t.photoAlt,
+    close: t.close,
+    translating: t.imageTranslating,
+    title: t.imageTranslation,
+    noText: t.imageNoText,
+  };
+
   // Keep the newest message in view.
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: "end" });
@@ -208,7 +216,13 @@ export function ChatRoom({
                     {(m.sender_id && people[m.sender_id]?.name) || "?"}
                   </bdi>
                 )}
-                {m.kind === "image" && m.media_url && <ChatImage path={m.media_url} alt={t.photoAlt} />}
+                {m.kind === "image" && m.media_url && (
+                  <ChatImage
+                    path={m.media_url}
+                    labels={imageLabels}
+                    translate={() => translateImage(conversationId, m.id, lang)}
+                  />
+                )}
                 {m.kind === "voice" && m.media_url && <VoicePlayer path={m.media_url} />}
                 <MessageText
                   m={m}

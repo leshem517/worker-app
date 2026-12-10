@@ -72,7 +72,11 @@
     "uploadError": "השליחה נכשלה. נסו שוב.",
     "transcribing": "ממיר את ההקלטה לטקסט…",
     "noSpeech": "לא נשמע דיבור בהקלטה",
-    "photoAlt": "תמונה בצ׳אט"
+    "photoAlt": "תמונה בצ׳אט",
+    "close": "סגירה",
+    "imageTranslating": "מתרגם את הטקסט שבתמונה…",
+    "imageTranslation": "תרגום הטקסט שבתמונה",
+    "imageNoText": "אין בתמונה טקסט לתרגום"
   },
   "home": {
     "welcome": "ברוכים הבאים",

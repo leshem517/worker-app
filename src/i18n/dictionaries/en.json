@@ -72,7 +72,11 @@
     "uploadError": "Sending failed. Try again.",
     "transcribing": "Writing down the recording…",
     "noSpeech": "No speech in this recording",
-    "photoAlt": "Photo in the chat"
+    "photoAlt": "Photo in the chat",
+    "close": "Close",
+    "imageTranslating": "Translating the text in the photo…",
+    "imageTranslation": "Text in the photo, translated",
+    "imageNoText": "No text to translate in this photo"
   },
   "home": {
     "welcome": "Welcome",
