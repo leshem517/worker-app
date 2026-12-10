@@ -16,7 +16,6 @@ export default async function MyInfoPage({ params }: PageProps<"/[lang]/my-info"
   const t = await getDictionary(lang);
   const m = t.myInfo;
   const soon = [
-    { icon: "🏠", title: m.addresses, hint: m.addressesHint },
     { icon: "💰", title: m.salary, hint: m.salaryHint },
     { icon: "🚌", title: m.ravKav, hint: m.ravKavHint },
   ];
@@ -36,6 +35,9 @@ export default async function MyInfoPage({ params }: PageProps<"/[lang]/my-info"
             <Suspense fallback={<Card icon="🛂" title={m.documents} hint={m.documentsHint} href={`/${lang}/my-info/documents`} />}>
               <DocumentsCard lang={lang} t={t} />
             </Suspense>
+          </li>
+          <li>
+            <Card icon="🏠" title={m.addresses} hint={m.addressesHint} href={`/${lang}/my-info/addresses`} />
           </li>
           {soon.map((item) => (
             <li key={item.title}>
