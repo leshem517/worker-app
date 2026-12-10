@@ -236,6 +236,15 @@
     "pageOf": "Page {n}",
     "alertTitle": "Documents to renew",
     "alertHint": "Renew in time, so you can keep working legally.",
-    "alertsOn": "On: we'll warn you {n} days before a document expires."
+    "alertsOn": "On: we'll warn you {n} days before a document expires.",
+    "share": "Share",
+    "shareOut": "WhatsApp, email and more",
+    "shareInApp": "Send in a chat in the app",
+    "chooseChat": "Choose a chat",
+    "noChats": "You don't have chats yet.",
+    "sending": "Sending…",
+    "sent": "Sent ✓",
+    "shareText": "{name} – valid until {date}",
+    "pdfNotInChat": "PDF files can't be sent in a chat yet; the photos and details were sent."
   }
 }

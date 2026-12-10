@@ -17,6 +17,7 @@ import {
 } from "@/lib/documents";
 import { DocPhotos } from "../doc-photos";
 import { DeleteDocument } from "../document-form";
+import { ShareDocument } from "../share-document";
 
 // One document: its photos and details.
 export default async function DocumentPage({ params }: PageProps<"/[lang]/my-info/documents/[id]">) {
@@ -80,6 +81,16 @@ async function DocumentView({ lang, id, t }: { lang: Locale; id: string; t: Dict
             </div>
           )}
         </dl>
+        <ShareDocument
+          files={doc.files}
+          fileName={docName(doc, t).replace(/[^\p{L}\p{N}]+/gu, "-")}
+          text={
+            (doc.expires_on
+              ? t.shareText.replace("{name}", docName(doc, t)).replace("{date}", formatDate(doc.expires_on, lang))
+              : docName(doc, t)) + (doc.number ? `\n${doc.number}` : "")
+          }
+          t={t}
+        />
         <DeleteDocument lang={lang} doc={doc} t={t} />
       </div>
     </>
