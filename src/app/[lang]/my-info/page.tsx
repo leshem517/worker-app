@@ -1,17 +1,20 @@
+import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { isLocale } from "@/i18n/config";
-import { getDictionary } from "@/i18n/dictionaries";
+import { isLocale, type Locale } from "@/i18n/config";
+import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
+import { getCurrentUserAndProfile } from "@/lib/profile";
+import { createClient } from "@/lib/supabase/server";
+import { daysLeft, SOON_DAYS, TONE_CLASSES } from "@/lib/documents";
 import { BottomNav } from "@/components/bottom-nav";
 
-// "My info": the personal-information part of the app (rounds 2 and 3).
-// For now it shows what's coming, so people know the app will grow here.
+// "My info": the personal-information part of the app.
 export default async function MyInfoPage({ params }: PageProps<"/[lang]/my-info">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const t = await getDictionary(lang);
   const m = t.myInfo;
-  const items = [
-    { icon: "🛂", title: m.documents, hint: m.documentsHint },
+  const soon = [
     { icon: "🏠", title: m.addresses, hint: m.addressesHint },
     { icon: "💰", title: m.salary, hint: m.salaryHint },
     { icon: "🚌", title: m.ravKav, hint: m.ravKavHint },
@@ -26,23 +29,87 @@ export default async function MyInfoPage({ params }: PageProps<"/[lang]/my-info"
           <p className="mt-1 text-white/90">{m.intro}</p>
         </div>
         <ul className="flex flex-col gap-3">
-          {items.map((item) => (
-            <li key={item.title} className="flex items-center gap-4 rounded-2xl bg-surface p-4 shadow-soft">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-2xl">
-                {item.icon}
-              </span>
-              <div className="flex min-w-0 flex-1 flex-col">
-                <span className="font-semibold">{item.title}</span>
-                <span className="text-sm text-muted">{item.hint}</span>
-              </div>
-              <span className="shrink-0 rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand">
-                {m.soon}
-              </span>
+          <li>
+            <Suspense fallback={<Card icon="🛂" title={m.documents} hint={m.documentsHint} href={`/${lang}/my-info/documents`} />}>
+              <DocumentsCard lang={lang} t={t} />
+            </Suspense>
+          </li>
+          {soon.map((item) => (
+            <li key={item.title}>
+              <Card icon={item.icon} title={item.title} hint={item.hint} badge={{ text: m.soon, tone: "brand" }} />
             </li>
           ))}
         </ul>
       </main>
       <BottomNav lang={lang} labels={t.nav} />
     </>
+  );
+}
+
+// The documents card: how many there are, and a warning if one is expiring.
+async function DocumentsCard({ lang, t }: { lang: Locale; t: Dictionary }) {
+  const m = t.myInfo;
+  const href = `/${lang}/my-info/documents`;
+  const { user } = await getCurrentUserAndProfile();
+  if (!user) return <Card icon="🛂" title={m.documents} hint={m.documentsHint} href={href} />;
+
+  const supabase = await createClient();
+  const { data } = await supabase.from("documents").select("expires_on");
+  const docs = data ?? [];
+  const days = docs
+    .filter((d) => d.expires_on)
+    .map((d) => daysLeft(d.expires_on as string))
+    .sort((a, b) => a - b);
+  const worst = days[0];
+  const badge =
+    worst !== undefined && worst <= 0
+      ? { text: t.docs.expired, tone: "expired" as const }
+      : worst !== undefined && worst <= SOON_DAYS
+        ? { text: t.docs.expiresIn.replace("{n}", String(worst)), tone: "soon" as const }
+        : docs.length
+          ? { text: t.docs.count.replace("{n}", String(docs.length)), tone: "brand" as const }
+          : undefined;
+  return <Card icon="🛂" title={m.documents} hint={m.documentsHint} href={href} badge={badge} />;
+}
+
+function Card({
+  icon,
+  title,
+  hint,
+  href,
+  badge,
+}: {
+  icon: string;
+  title: string;
+  hint: string;
+  href?: string;
+  badge?: { text: string; tone: "brand" | "soon" | "expired" };
+}) {
+  const body = (
+    <>
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-2xl">{icon}</span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="font-semibold">{title}</span>
+        <span className="text-sm text-muted">{hint}</span>
+      </span>
+      {badge && (
+        <span
+          className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
+            badge.tone === "brand" ? "bg-brand-soft text-brand" : TONE_CLASSES[badge.tone]
+          }`}
+        >
+          {badge.text}
+        </span>
+      )}
+      {href && <span className="inline-block text-xl text-muted rtl:rotate-180">›</span>}
+    </>
+  );
+  const cls = "flex items-center gap-4 rounded-2xl bg-surface p-4 shadow-soft";
+  return href ? (
+    <Link href={href} className={`${cls} ring-2 ring-brand/30`}>
+      {body}
+    </Link>
+  ) : (
+    <div className={`${cls} opacity-70`}>{body}</div>
   );
 }
