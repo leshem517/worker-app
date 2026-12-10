@@ -7,6 +7,7 @@ import { getCurrentUserAndProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { Avatar } from "@/components/avatar";
 import { ChatRoom, type ChatMessage } from "./chat-room";
+import type { TranslationMap } from "./actions";
 
 const PAGE_SIZE = 50;
 
@@ -59,11 +60,21 @@ async function ChatLoader({ lang, id, t }: { lang: Locale; id: string; t: Dictio
 
   const { data: latest } = await supabase
     .from("messages")
-    .select("id, sender_id, kind, body, media_url, created_at")
+    .select("id, sender_id, kind, body, source_lang, media_url, created_at")
     .eq("conversation_id", id)
     .order("created_at", { ascending: false })
     .limit(PAGE_SIZE);
   const messages = ((latest ?? []) as ChatMessage[]).reverse();
+
+  // Translations into my language that were already made (saved once, reused).
+  const { data: saved } = await supabase
+    .from("translations")
+    .select("message_id, text")
+    .eq("lang", lang)
+    .in("message_id", messages.map((m) => m.id));
+  const translations: TranslationMap = Object.fromEntries(
+    (saved ?? []).map((row) => [row.message_id as string, { source: null, text: row.text as string }]),
+  );
 
   const other =
     conversation.type === "direct" ? memberIds.find((m) => m !== user.id) : undefined;
@@ -98,6 +109,7 @@ async function ChatLoader({ lang, id, t }: { lang: Locale; id: string; t: Dictio
         isGroup={conversation.type !== "direct"}
         people={people}
         initialMessages={messages}
+        initialTranslations={translations}
       />
     </>
   );

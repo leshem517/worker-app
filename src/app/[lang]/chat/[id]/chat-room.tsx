@@ -5,12 +5,14 @@ import { createClient } from "@/lib/supabase/client";
 import { formatMessageTime } from "@/lib/format";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
+import { ensureTranslations, type TranslationMap } from "./actions";
 
 export type ChatMessage = {
   id: string;
   sender_id: string | null;
   kind: "text" | "voice" | "image";
   body: string | null;
+  source_lang: string | null;
   media_url: string | null;
   created_at: string;
 };
@@ -23,15 +25,32 @@ type Props = {
   isGroup: boolean;
   people: Record<string, { name: string; avatar: string | null }>;
   initialMessages: ChatMessage[];
+  initialTranslations: TranslationMap;
 };
 
-const COLUMNS = "id, sender_id, kind, body, media_url, created_at";
+const COLUMNS = "id, sender_id, kind, body, source_lang, media_url, created_at";
+const BILINGUAL_KEY = "chat-bilingual";
 
-export function ChatRoom({ lang, t, conversationId, myId, isGroup, people, initialMessages }: Props) {
+export function ChatRoom({
+  lang,
+  t,
+  conversationId,
+  myId,
+  isGroup,
+  people,
+  initialMessages,
+  initialTranslations,
+}: Props) {
   const [messages, setMessages] = useState(initialMessages);
+  const [translations, setTranslations] = useState<TranslationMap>(initialTranslations);
+  // Messages whose original the reader chose to see instead of the translation.
+  const [showingOriginal, setShowingOriginal] = useState<Set<string>>(new Set());
+  // "Both languages": show the translation and the original together.
+  const [bilingual, setBilingual] = useState(false);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const requested = useRef(new Set<string>(Object.keys(initialTranslations)));
   const bottom = useRef<HTMLDivElement>(null);
 
   function add(message: ChatMessage) {
@@ -85,6 +104,58 @@ export function ChatRoom({ lang, t, conversationId, myId, isGroup, people, initi
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per chat
   }, [conversationId]);
 
+  // Remember the "both languages" choice on this device.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read the saved choice once
+    setBilingual(localStorage.getItem(BILINGUAL_KEY) === "1");
+  }, []);
+
+  function toggleBilingual() {
+    const next = !bilingual;
+    localStorage.setItem(BILINGUAL_KEY, next ? "1" : "0");
+    setBilingual(next);
+  }
+
+  // Other people's text messages that have no translation into my language yet.
+  const needsTranslation = (m: ChatMessage) =>
+    m.sender_id !== myId &&
+    m.kind === "text" &&
+    !!m.body &&
+    m.source_lang !== lang &&
+    !(m.id in translations);
+
+  // Ask the server to translate them (new ones arrive live). Each message is
+  // asked for once; the server saves translations, so nobody pays twice.
+  useEffect(() => {
+    const ids = messages
+      .filter((m) => needsTranslation(m) && !requested.current.has(m.id))
+      .map((m) => m.id);
+    if (ids.length === 0) return;
+    ids.forEach((id) => requested.current.add(id));
+    const giveUp = (list: string[]) =>
+      Object.fromEntries(list.map((id) => [id, { source: null, text: null }]));
+    ensureTranslations(conversationId, ids, lang)
+      .then((found) => {
+        // Messages the server couldn't translate show the original.
+        const missing = ids.filter((id) => !(id in found));
+        setTranslations((current) => ({ ...current, ...giveUp(missing), ...found }));
+      })
+      .catch((err) => {
+        console.error("translation failed:", err);
+        setTranslations((current) => ({ ...current, ...giveUp(ids) }));
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when messages change
+  }, [messages]);
+
+  function toggleOriginal(id: string) {
+    setShowingOriginal((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
   // Keep the newest message in view.
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: "end" });
@@ -98,7 +169,7 @@ export function ChatRoom({ lang, t, conversationId, myId, isGroup, people, initi
     setError(null);
     const { data, error } = await createClient()
       .from("messages")
-      .insert({ conversation_id: conversationId, kind: "text", body, source_lang: lang })
+      .insert({ conversation_id: conversationId, kind: "text", body })
       .select(COLUMNS)
       .single();
     setSending(false);
@@ -113,6 +184,18 @@ export function ChatRoom({ lang, t, conversationId, myId, isGroup, people, initi
 
   return (
     <>
+      <div className="flex justify-end border-b border-line bg-background px-3 py-1.5">
+        <button
+          type="button"
+          onClick={toggleBilingual}
+          aria-pressed={bilingual}
+          className={`rounded-full border px-3 py-1 text-sm ${
+            bilingual ? "border-brand bg-brand text-white" : "border-line text-muted"
+          }`}
+        >
+          🌐 {t.bilingual}
+        </button>
+      </div>
       <div className="flex flex-1 flex-col gap-2 overflow-y-auto bg-surface px-3 py-4">
         {messages.length === 0 && (
           <p className="m-auto text-muted">{t.noMessages}</p>
@@ -133,9 +216,16 @@ export function ChatRoom({ lang, t, conversationId, myId, isGroup, people, initi
                     {(m.sender_id && people[m.sender_id]?.name) || "?"}
                   </bdi>
                 )}
-                <p dir="auto" className="whitespace-pre-wrap break-words">
-                  {m.kind === "text" ? m.body : m.kind === "image" ? `📷 ${t.photo}` : `🎤 ${t.voice}`}
-                </p>
+                <MessageBody
+                  m={m}
+                  mine={mine}
+                  t={t}
+                  translation={translations[m.id]?.text ?? null}
+                  pending={needsTranslation(m)}
+                  bilingual={bilingual}
+                  showOriginal={showingOriginal.has(m.id)}
+                  onToggle={() => toggleOriginal(m.id)}
+                />
                 <p className={`text-end text-[11px] ${mine ? "text-white/80" : "text-muted"}`}>
                   {formatMessageTime(m.created_at, lang)}
                 </p>
@@ -177,6 +267,63 @@ export function ChatRoom({ lang, t, conversationId, myId, isGroup, people, initi
           {error}
         </p>
       )}
+    </>
+  );
+}
+
+// One message's text: the translation (with a button to see the original),
+// or both together in "both languages" mode. My own messages stay as written.
+function MessageBody({
+  m,
+  mine,
+  t,
+  translation,
+  pending,
+  bilingual,
+  showOriginal,
+  onToggle,
+}: {
+  m: ChatMessage;
+  mine: boolean;
+  t: Dictionary["chats"];
+  translation: string | null;
+  pending: boolean;
+  bilingual: boolean;
+  showOriginal: boolean;
+  onToggle: () => void;
+}) {
+  if (m.kind !== "text") {
+    return <p>{m.kind === "image" ? `📷 ${t.photo}` : `🎤 ${t.voice}`}</p>;
+  }
+  if (mine || !translation) {
+    return (
+      <>
+        <p dir="auto" className="whitespace-pre-wrap break-words">{m.body}</p>
+        {pending && <p className="text-[11px] text-muted">{t.translating}</p>}
+      </>
+    );
+  }
+  if (bilingual) {
+    return (
+      <>
+        <p dir="auto" className="whitespace-pre-wrap break-words">{translation}</p>
+        <p
+          dir="auto"
+          className="mt-1 whitespace-pre-wrap break-words border-t border-line pt-1 text-sm text-muted"
+        >
+          {m.body}
+        </p>
+      </>
+    );
+  }
+  return (
+    <>
+      <p dir="auto" className="whitespace-pre-wrap break-words">
+        {showOriginal ? m.body : translation}
+      </p>
+      <button type="button" onClick={onToggle} className="text-[11px] text-brand underline">
+        {showOriginal ? t.showTranslation : `${t.translatedFrom} · ${t.showOriginal}`}
+      </button>
     </>
   );
 }

@@ -57,7 +57,12 @@
     "ownLink": "זה הקישור שלכם. שלחו אותו לחבר.",
     "sendError": "ההודעה לא נשלחה. נסו שוב.",
     "myProfile": "הפרופיל שלי",
-    "openingChat": "פותח צ׳אט…"
+    "openingChat": "פותח צ׳אט…",
+    "translating": "מתרגם…",
+    "showOriginal": "הצג מקור",
+    "showTranslation": "הצג תרגום",
+    "bilingual": "שתי שפות",
+    "translatedFrom": "מתורגם"
   },
   "home": {
     "welcome": "ברוכים הבאים",

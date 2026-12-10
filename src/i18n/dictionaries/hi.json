@@ -57,7 +57,12 @@
     "ownLink": "यह आपका अपना लिंक है। इसे किसी दोस्त को भेजें।",
     "sendError": "संदेश नहीं भेजा गया। फिर से कोशिश करें।",
     "myProfile": "मेरी प्रोफ़ाइल",
-    "openingChat": "चैट खुल रही है…"
+    "openingChat": "चैट खुल रही है…",
+    "translating": "अनुवाद हो रहा है…",
+    "showOriginal": "मूल संदेश देखें",
+    "showTranslation": "अनुवाद देखें",
+    "bilingual": "दोनों भाषाएँ",
+    "translatedFrom": "अनुवादित"
   },
   "home": {
     "welcome": "स्वागत है",

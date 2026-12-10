@@ -1,0 +1,89 @@
+"use server";
+
+import { isLocale } from "@/i18n/config";
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { translateMessages } from "@/lib/translate";
+
+const UUID = /^[0-9a-f-]{36}$/i;
+const MAX_IDS = 50;
+const BATCH = 20;
+
+export type TranslationMap = Record<string, { source: string | null; text: string | null }>;
+
+/**
+ * Makes sure the given messages have a translation into `lang`, translating
+ * the missing ones once and saving them (so nobody pays for them twice).
+ * Returns, for each message, its source language and the translated text
+ * (text is null when no translation is needed).
+ */
+export async function ensureTranslations(
+  conversationId: string,
+  messageIds: string[],
+  lang: string,
+): Promise<TranslationMap> {
+  if (!isLocale(lang) || !UUID.test(conversationId)) return {};
+  const ids = [...new Set(messageIds)].filter((id) => UUID.test(id)).slice(0, MAX_IDS);
+  if (ids.length === 0) return {};
+
+  // Read with the user's own permissions: they only get messages they may see.
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return {};
+
+  const { data: messages } = await supabase
+    .from("messages")
+    .select("id, kind, body, source_lang")
+    .eq("conversation_id", conversationId)
+    .in("id", ids);
+  if (!messages?.length) return {};
+
+  const { data: cached } = await supabase
+    .from("translations")
+    .select("message_id, text")
+    .eq("lang", lang)
+    .in("message_id", messages.map((m) => m.id));
+
+  const result: TranslationMap = {};
+  const cachedText = new Map((cached ?? []).map((t) => [t.message_id as string, t.text as string]));
+  const pending: { id: string; text: string }[] = [];
+
+  for (const m of messages) {
+    const source = (m.source_lang as string | null) ?? null;
+    if (cachedText.has(m.id)) {
+      result[m.id] = { source, text: cachedText.get(m.id)! };
+    } else if (m.kind !== "text" || !m.body || source === lang || source === "und") {
+      result[m.id] = { source, text: null };
+    } else {
+      pending.push({ id: m.id, text: m.body as string });
+    }
+  }
+  if (pending.length === 0) return result;
+
+  const admin = createAdminClient();
+  for (let i = 0; i < pending.length; i += BATCH) {
+    const translated = await translateMessages(pending.slice(i, i + BATCH), lang);
+    const needed = translated.filter((t) => t.source !== lang && t.source !== "und");
+
+    if (needed.length > 0) {
+      const { error } = await admin.from("translations").upsert(
+        needed.map((t) => ({ message_id: t.id, lang, text: t.text })),
+        { onConflict: "message_id,lang", ignoreDuplicates: true },
+      );
+      if (error) console.error("save translations failed:", error.message);
+    }
+    // Remember each message's language, so later readers in that same
+    // language skip the translation step.
+    await Promise.all(
+      translated.map((t) =>
+        admin.from("messages").update({ source_lang: t.source }).eq("id", t.id).is("source_lang", null),
+      ),
+    );
+
+    for (const t of translated) {
+      const same = t.source === lang || t.source === "und";
+      result[t.id] = { source: t.source, text: same ? null : t.text };
+    }
+  }
+  return result;
+}

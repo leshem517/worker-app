@@ -57,7 +57,12 @@
     "ownLink": "นี่คือลิงก์ของคุณเอง ส่งให้เพื่อนได้เลย",
     "sendError": "ส่งข้อความไม่สำเร็จ ลองอีกครั้ง",
     "myProfile": "โปรไฟล์ของฉัน",
-    "openingChat": "กำลังเปิดแชท…"
+    "openingChat": "กำลังเปิดแชท…",
+    "translating": "กำลังแปล…",
+    "showOriginal": "ดูต้นฉบับ",
+    "showTranslation": "ดูคำแปล",
+    "bilingual": "สองภาษา",
+    "translatedFrom": "แปลแล้ว"
   },
   "home": {
     "welcome": "ยินดีต้อนรับ",

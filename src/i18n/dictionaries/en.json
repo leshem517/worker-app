@@ -57,7 +57,12 @@
     "ownLink": "This is your own link. Send it to a friend.",
     "sendError": "The message was not sent. Try again.",
     "myProfile": "My profile",
-    "openingChat": "Opening chat…"
+    "openingChat": "Opening chat…",
+    "translating": "Translating…",
+    "showOriginal": "Show original",
+    "showTranslation": "Show translation",
+    "bilingual": "Both languages",
+    "translatedFrom": "Translated"
   },
   "home": {
     "welcome": "Welcome",
