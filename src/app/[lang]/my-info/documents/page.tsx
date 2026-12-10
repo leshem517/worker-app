@@ -6,12 +6,14 @@ import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUserAndProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { BackHeader } from "@/components/back-header";
+import { DocAlerts } from "@/components/doc-alerts";
 import {
   DOC_COLUMNS,
   DOC_ICONS,
   docName,
   expiryStatus,
   formatDate,
+  SOON_DAYS,
   TONE_CLASSES,
   type DocumentRow,
 } from "@/lib/documents";
@@ -47,6 +49,8 @@ async function DocumentList({ lang, t }: { lang: Locale; t: Dictionary }) {
   return (
     <div className="flex flex-col gap-4 px-5 pt-4">
       <p className="rounded-2xl bg-brand-soft p-3 text-sm">🔒 {d.privacy}</p>
+      <DocAlerts lang={lang} t={d} />
+      <p className="text-sm text-muted">🔔 {d.alertsOn.replace("{n}", String(SOON_DAYS))}</p>
 
       {docs.length === 0 ? (
         <p className="py-6 text-center text-muted">{d.empty}</p>

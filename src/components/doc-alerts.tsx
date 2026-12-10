@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
+import { ALERTS_COOKIE, ClosableAlert } from "./doc-alerts-close";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { createClient } from "@/lib/supabase/server";
@@ -17,15 +19,20 @@ export async function DocAlerts({ lang, t }: { lang: Locale; t: Dictionary["docs
   const docs = (data ?? []) as { id: string; kind: DocKind; title: string | null; expires_on: string }[];
   if (docs.length === 0) return null;
   const urgent = docs.some((d) => expiryStatus(d.expires_on, t)?.tone === "expired");
+  // Closed by the person: stays closed until the list or a status changes.
+  const hideKey = docs.map((d) => `${d.id.slice(0, 8)}:${expiryStatus(d.expires_on, t)?.tone}`).join(",");
+  const closed = (await cookies()).get(ALERTS_COOKIE)?.value;
+  if (closed && decodeURIComponent(closed) === hideKey) return null;
 
   return (
-    <section
-      role="alert"
-      className={`mx-5 mb-3 flex flex-col gap-2 rounded-2xl border-2 p-3 ${
+    <ClosableAlert
+      hideKey={hideKey}
+      closeLabel={t.close}
+      className={`flex flex-col gap-2 rounded-2xl border-2 p-3 ${
         urgent ? "border-red-300 bg-red-50 dark:border-red-900 dark:bg-red-950/50" : "border-amber-300 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/50"
       }`}
     >
-      <div>
+      <div className="pe-8">
         <h2 className="font-bold">🔔 {t.alertTitle}</h2>
         <p className="text-sm text-muted">{t.alertHint}</p>
       </div>
@@ -50,6 +57,6 @@ export async function DocAlerts({ lang, t }: { lang: Locale; t: Dictionary["docs
           );
         })}
       </ul>
-    </section>
+    </ClosableAlert>
   );
 }

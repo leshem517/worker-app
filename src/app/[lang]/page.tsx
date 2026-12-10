@@ -8,7 +8,6 @@ import { createClient } from "@/lib/supabase/server";
 import { formatChatTime } from "@/lib/format";
 import { Avatar } from "@/components/avatar";
 import { BottomNav } from "@/components/bottom-nav";
-import { DocAlerts } from "@/components/doc-alerts";
 import { Logo } from "@/components/logo";
 import { ShareLinkButton } from "./share-link-button";
 import { ChatListLive } from "./chat-list-live";
@@ -89,7 +88,6 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
       </header>
 
       <h1 className="px-5 pb-2 text-3xl font-bold">{t.chats.title}</h1>
-      <DocAlerts lang={lang} t={t.docs} />
       {chats.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-12 text-center">
           <p className="text-lg text-muted">{t.chats.empty}</p>

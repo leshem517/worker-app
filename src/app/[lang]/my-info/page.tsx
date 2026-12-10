@@ -7,6 +7,7 @@ import { getCurrentUserAndProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { daysLeft, SOON_DAYS, TONE_CLASSES } from "@/lib/documents";
 import { BottomNav } from "@/components/bottom-nav";
+import { DocAlerts } from "@/components/doc-alerts";
 
 // "My info": the personal-information part of the app.
 export default async function MyInfoPage({ params }: PageProps<"/[lang]/my-info">) {
@@ -27,19 +28,14 @@ export default async function MyInfoPage({ params }: PageProps<"/[lang]/my-info"
           <h1 className="text-2xl font-bold">📁 {m.title}</h1>
           <p className="mt-1 text-white/90">{m.intro}</p>
         </div>
+        <Suspense fallback={null}>
+          <MyAlerts lang={lang} t={t} />
+        </Suspense>
         <ul className="flex flex-col gap-3">
           <li>
             <Suspense fallback={<Card icon="🛂" title={m.documents} hint={m.documentsHint} href={`/${lang}/my-info/documents`} />}>
               <DocumentsCard lang={lang} t={t} />
             </Suspense>
-          </li>
-          <li>
-            <Card
-              icon="🔔"
-              title={m.alerts}
-              hint={t.docs.alertsOn.replace("{n}", String(SOON_DAYS))}
-              href={`/${lang}/my-info/documents`}
-            />
           </li>
           {soon.map((item) => (
             <li key={item.title}>
@@ -51,6 +47,12 @@ export default async function MyInfoPage({ params }: PageProps<"/[lang]/my-info"
       <BottomNav lang={lang} labels={t.nav} />
     </>
   );
+}
+
+// Warnings about documents (only for a signed-in person).
+async function MyAlerts({ lang, t }: { lang: Locale; t: Dictionary }) {
+  const { user } = await getCurrentUserAndProfile();
+  return user ? <DocAlerts lang={lang} t={t.docs} /> : null;
 }
 
 // The documents card: how many there are, and a warning if one is expiring.
@@ -76,7 +78,15 @@ async function DocumentsCard({ lang, t }: { lang: Locale; t: Dictionary }) {
         : docs.length
           ? { text: t.docs.count.replace("{n}", String(docs.length)), tone: "brand" as const }
           : undefined;
-  return <Card icon="🛂" title={m.documents} hint={m.documentsHint} href={href} badge={badge} />;
+  return (
+    <Card
+      icon="🛂"
+      title={m.documents}
+      hint={`${m.documentsHint} · 🔔 ${m.alerts}`}
+      href={href}
+      badge={badge}
+    />
+  );
 }
 
 function Card({
