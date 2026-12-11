@@ -15,7 +15,7 @@ type Labels = {
 // It's on every screen except sign-in and inside a chat (which has its own
 // typing bar), and leaves room under the page so nothing hides behind it.
 const HIDDEN =
-  /^\/[a-z]{2}(\/(login|language|auth|join|staff)(\/.*)?|\/chat\/[^/]+|\/my-info\/(documents|addresses)\/[^/]+(\/.*)?)$/;
+  /^\/[a-z]{2}(\/(login|language|auth|join|staff)(\/.*)?|\/chat\/[^/]+|\/my-info\/(documents|addresses|salary)\/[^/]+(\/.*)?)$/;
 
 export function BottomNav({ lang, labels }: { lang: string; labels: Labels }) {
   const path = usePathname();
