@@ -9,6 +9,7 @@ import { formatChatTime } from "@/lib/format";
 import { Avatar } from "@/components/avatar";
 import { Logo } from "@/components/logo";
 import { ShareLinkButton } from "./share-link-button";
+import { InviteContacts } from "./invite-contacts";
 import { ChatListLive } from "./chat-list-live";
 
 type ChatRow = {
@@ -92,7 +93,7 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
           <p className="text-lg text-muted">{t.chats.empty}</p>
         </div>
       ) : (
-        <ul className="flex flex-1 flex-col px-3">
+        <ul className="flex flex-col gap-2 px-4 pt-1">
           {chats.map((c) => {
             const title = c.type === "direct" ? c.other_name ?? "?" : c.name ?? "?";
             const picture = c.type === "direct" ? c.other_avatar : c.avatar_url;
@@ -100,7 +101,9 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
               <li key={c.id}>
                 <Link
                   href={`/${lang}/chat/${c.id}`}
-                  className="flex items-center gap-3 rounded-2xl px-3 py-3 hover:bg-surface"
+                  className={`flex items-center gap-3 rounded-2xl border bg-background px-3 py-3 shadow-soft transition-colors hover:bg-surface ${
+                    c.unread ? "border-brand/40 ring-1 ring-brand/20" : "border-line"
+                  }`}
                 >
                   <Avatar url={picture} name={title} size={52} />
                   <div className="flex min-w-0 flex-1 flex-col">
@@ -124,12 +127,24 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
         </ul>
       )}
 
-      <div className="mx-5 mt-4 rounded-2xl bg-brand-soft p-4">
+      <div className="mx-4 mt-4 flex flex-col gap-3 rounded-2xl bg-brand-soft p-4">
         <ShareLinkButton
           lang={lang}
           labels={{
             shareLink: t.chats.shareLink,
             linkCopied: t.chats.linkCopied,
+            shareText: t.chats.shareText,
+            error: t.profile.error,
+          }}
+        />
+        <InviteContacts
+          labels={{
+            inviteContacts: t.chats.inviteContacts,
+            inviteHint: t.chats.inviteHint,
+            whatsapp: t.chats.whatsapp,
+            sms: t.chats.sms,
+            contactsNotSupported: t.chats.contactsNotSupported,
+            noPhone: t.chats.noPhone,
             shareText: t.chats.shareText,
             error: t.profile.error,
           }}

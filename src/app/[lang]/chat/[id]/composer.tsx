@@ -168,7 +168,7 @@ export function Composer({ t, conversationId, onSent, onTranscribed }: Props) {
   return (
     <>
       {recording ? (
-        <div className="flex items-center gap-2 border-t border-line bg-background px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="flex items-center gap-2 mx-3 mt-2 mb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))] rounded-[1.75rem] border border-line bg-background p-1.5 shadow-soft">
           <button
             type="button"
             onClick={() => stopRecording(false)}
@@ -189,7 +189,7 @@ export function Composer({ t, conversationId, onSent, onTranscribed }: Props) {
           </button>
         </div>
       ) : (
-        <form onSubmit={sendText} className="flex items-end gap-2 border-t border-line bg-background px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <form onSubmit={sendText} className="flex items-end gap-2 mx-3 mt-2 mb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))] rounded-[1.75rem] border border-line bg-background p-1.5 shadow-soft">
           <input
             ref={photoInput}
             type="file"
@@ -203,7 +203,7 @@ export function Composer({ t, conversationId, onSent, onTranscribed }: Props) {
             disabled={busy}
             aria-label={t.sendPhoto}
             title={t.sendPhoto}
-            className="size-12 shrink-0 rounded-full text-2xl hover:bg-surface disabled:opacity-50"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xl disabled:opacity-50"
           >
             📷
           </button>
@@ -222,13 +222,13 @@ export function Composer({ t, conversationId, onSent, onTranscribed }: Props) {
             rows={1}
             maxLength={4000}
             dir="auto"
-            className="max-h-32 min-h-12 flex-1 resize-none rounded-3xl border-2 border-transparent bg-surface px-4 py-2.5 outline-none focus:border-brand"
+            className="max-h-32 min-h-11 flex-1 resize-none rounded-3xl border-2 border-transparent bg-surface px-4 py-2 outline-none focus:border-brand"
           />
           {draft.trim() ? (
             <button
               type="submit"
               disabled={busy}
-              className="h-12 shrink-0 rounded-full bg-brand px-5 font-semibold text-white shadow-soft disabled:opacity-50"
+              className="h-11 shrink-0 rounded-full bg-brand px-5 font-semibold text-white shadow-soft disabled:opacity-50"
             >
               {t.send}
             </button>
@@ -239,7 +239,7 @@ export function Composer({ t, conversationId, onSent, onTranscribed }: Props) {
               disabled={busy}
               aria-label={t.record}
               title={t.record}
-              className="size-12 shrink-0 rounded-full bg-brand text-2xl text-white shadow-soft disabled:opacity-50"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand text-xl text-white shadow-soft disabled:opacity-50"
             >
               🎤
             </button>

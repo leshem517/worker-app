@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { keepLive } from "@/lib/supabase/live";
 import { Linkify } from "@/components/linkify";
 import { ReportDialog } from "@/components/safety";
-import { formatMessageTime } from "@/lib/format";
+import { formatDayLabel, formatMessageTime, sameDay } from "@/lib/format";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
 import { ensureTranslations, transcribeVoice, translateImage, type TranslationMap } from "./actions";
@@ -334,7 +334,7 @@ export function ChatRoom({
 
   return (
     <>
-      <div className="flex justify-end border-b border-line bg-background px-3 py-1.5">
+      <div className="flex justify-end px-4 pt-2 pb-1">
         <button
           type="button"
           onClick={toggleBilingual}
@@ -347,7 +347,7 @@ export function ChatRoom({
         </button>
       </div>
       {pinned && (
-        <div className="flex items-center gap-2 border-b border-line bg-background px-3 py-2">
+        <div className="mx-3 mb-1 flex items-center gap-2 rounded-2xl border border-line bg-background px-3 py-2 shadow-soft">
           <button
             type="button"
             onClick={() => jumpTo(pinned.id)}
@@ -375,18 +375,29 @@ export function ChatRoom({
           )}
         </div>
       )}
-      <div className="flex flex-1 flex-col gap-2 overflow-y-auto bg-surface px-4 py-4">
+      <div className="chat-wallpaper mx-3 flex flex-1 flex-col overflow-y-auto overscroll-contain rounded-3xl border border-line px-3 py-3">
         {messages.length === 0 && (
           <p className="m-auto text-muted">{t.noMessages}</p>
         )}
         {messages.map((m, i) => {
           const mine = m.sender_id === myId;
-          const showName =
-            isGroup && !mine && messages[i - 1]?.sender_id !== m.sender_id;
+          const prev = messages[i - 1];
+          const newDay = !prev || !sameDay(prev.created_at, m.created_at);
+          // Messages in a row from the same person sit closer together.
+          const sameSender = !newDay && prev?.sender_id === m.sender_id;
+          const showName = isGroup && !mine && !sameSender;
           return (
-            <div key={m.id} id={`msg-${m.id}`} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+            <div key={m.id} className={sameSender ? "mt-0.5" : "mt-2.5"}>
+            {newDay && (
+              <div className="sticky top-0 z-[1] my-2 flex justify-center">
+                <span className="rounded-full bg-background/90 px-3 py-1 text-xs font-semibold text-muted shadow-soft backdrop-blur">
+                  {formatDayLabel(m.created_at, lang)}
+                </span>
+              </div>
+            )}
+            <div id={`msg-${m.id}`} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
               <div
-                className={`max-w-[80%] rounded-3xl px-3.5 py-2 shadow-soft ${
+                className={`max-w-[78%] rounded-3xl px-3.5 py-2 shadow-soft ${
                   mine ? "rounded-ee-md bg-brand text-white" : "rounded-es-md bg-bubble-other"
                 }`}
               >
@@ -431,6 +442,7 @@ export function ChatRoom({
                   {formatMessageTime(m.created_at, lang)}
                 </p>
               </div>
+            </div>
             </div>
           );
         })}
@@ -505,11 +517,11 @@ export function ChatRoom({
         />
       )}
       {blocked ? (
-        <p className="border-t border-line bg-background px-4 py-4 text-center text-muted">
+        <p className="mx-3 mt-2 mb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))] rounded-3xl border border-line bg-background px-4 py-4 text-center text-muted shadow-soft">
           🚫 {s.blockedNotice}
         </p>
       ) : adminsOnly && !isAdmin ? (
-        <p className="border-t border-line bg-background px-4 py-4 text-center text-muted">
+        <p className="mx-3 mt-2 mb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))] rounded-3xl border border-line bg-background px-4 py-4 text-center text-muted shadow-soft">
           🔒 {g.adminsOnlyNotice}
         </p>
       ) : (

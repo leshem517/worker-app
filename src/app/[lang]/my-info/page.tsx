@@ -7,6 +7,7 @@ import { getCurrentUserAndProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { daysLeft, SOON_DAYS, TONE_CLASSES } from "@/lib/documents";
 import { DocAlerts } from "@/components/doc-alerts";
+import { ExchangeRates } from "@/components/exchange-rates";
 
 // "My info": the personal-information part of the app.
 export default async function MyInfoPage({ params }: PageProps<"/[lang]/my-info">) {
@@ -40,7 +41,19 @@ export default async function MyInfoPage({ params }: PageProps<"/[lang]/my-info"
           <li>
             <Card icon="🚌" title={m.ravKav} hint={m.ravKavHint} href={`/${lang}/my-info/rav-kav`} />
           </li>
+          <li>
+            <Card
+              icon="💸"
+              title={m.compare}
+              hint={m.compareHint}
+              href={`/${lang}/my-info/compare`}
+              badge={{ text: m.soon, tone: "brand" }}
+            />
+          </li>
         </ul>
+        <Suspense fallback={null}>
+          <ExchangeRates lang={lang} t={m} />
+        </Suspense>
       </main>
     </>
   );

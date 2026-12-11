@@ -37,3 +37,25 @@ export function safeNextPath(next: string | null | undefined): string | null {
   if (!next) return null;
   return /^\/[a-z]{2}\/[A-Za-z0-9\-/]*$/.test(next) ? next : null;
 }
+
+// "Today", "Yesterday", or a date like "Monday, 8 Dec": the divider between
+// days in a chat.
+export function formatDayLabel(iso: string, lang: string, now: Date = new Date()) {
+  const day = 24 * 60 * 60 * 1000;
+  const days = Math.round((Date.parse(dayKey(now)) - Date.parse(dayKey(new Date(iso)))) / day);
+  if (days === 0 || days === 1) {
+    const text = new Intl.RelativeTimeFormat(lang, { numeric: "auto" }).format(-days, "day");
+    return text.charAt(0).toLocaleUpperCase(lang) + text.slice(1);
+  }
+  return new Intl.DateTimeFormat(lang, {
+    timeZone: TIME_ZONE,
+    weekday: "long",
+    day: "numeric",
+    month: "short",
+    ...(days > 300 ? { year: "numeric" } : {}),
+  }).format(new Date(iso));
+}
+
+export function sameDay(a: string, b: string) {
+  return dayKey(new Date(a)) === dayKey(new Date(b));
+}

@@ -85,7 +85,13 @@
     "deletedByMe": "You deleted this message",
     "deletedBySender": "{name} deleted this message",
     "deletedByAdmin": "Deleted by admin {name}",
-    "deletedByStaff": "Removed by the app team"
+    "deletedByStaff": "Removed by the app team",
+    "inviteContacts": "Invite from my contacts",
+    "inviteHint": "Choose friends, then send them an invitation on WhatsApp or SMS.",
+    "whatsapp": "WhatsApp",
+    "sms": "SMS",
+    "contactsNotSupported": "This phone doesn't let apps in the browser read contacts. Use the share button: it opens WhatsApp, SMS and more.",
+    "noPhone": "No phone number"
   },
   "home": {
     "welcome": "Welcome",
@@ -190,7 +196,11 @@
     "ravKav": "Rav-Kav",
     "ravKavHint": "Your bus and train card",
     "alerts": "Reminders",
-    "alertsHint": "Before your visa or documents expire"
+    "alertsHint": "Before your visa or documents expire",
+    "rates": "Exchange rates",
+    "ratesUpdated": "Updated {time}",
+    "compare": "Compare prices",
+    "compareHint": "Phone plans, credit cards and banks"
   },
   "docs": {
     "title": "My documents",
@@ -366,6 +376,18 @@
     "lIphone": "Rav-Kav Online app for iPhone",
     "lMoovit": "Moovit: plan your trip",
     "note": "Prices and rules can change. Check the official sites for the latest information.",
+    "back": "Back"
+  },
+  "compare": {
+    "title": "Compare prices",
+    "intro": "Soon you'll be able to compare offers here and choose what's best for you, in your language.",
+    "phone": "Phone and internet",
+    "phoneHint": "Mobile plans, calls abroad and data",
+    "cards": "Credit cards",
+    "cardsHint": "Fees and benefits",
+    "banks": "Banks",
+    "banksHint": "Accounts, fees and sending money home",
+    "soon": "Soon",
     "back": "Back"
   }
 }

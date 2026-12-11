@@ -130,7 +130,7 @@ async function ChatLoader({
 
   return (
     <>
-      <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-line bg-background/90 px-3 py-2 backdrop-blur-md">
+      <header className="z-10 mx-3 mt-[max(0.5rem,env(safe-area-inset-top))] flex items-center gap-3 rounded-3xl border border-line bg-background/90 px-2 py-1.5 shadow-soft backdrop-blur-md">
         <Link
           href={`/${lang}`}
           aria-label={t.back}
