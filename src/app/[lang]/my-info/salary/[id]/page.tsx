@@ -64,6 +64,7 @@ async function PayslipView({ lang, id, t: all }: { lang: Locale; id: string; t: 
     <>
       <BackHeader lang={lang} href={`/${lang}/my-info/salary`} backLabel={t.back} title={`💰 ${title}`} />
       <div className="flex flex-col gap-5 px-5 py-4">
+        <DocPhotos paths={slip.files} closeLabel={all.docs.close} openFileLabel={all.docs.openFile} pageLabel={all.docs.pageOf} />
         {!a ? (
           <ExplainNow id={slip.id} lang={lang} auto t={t} />
         ) : (
@@ -198,11 +199,6 @@ async function PayslipView({ lang, id, t: all }: { lang: Locale; id: string; t: 
             )}
           </>
         )}
-
-        <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-bold">🧾 {t.photos}</h2>
-          <DocPhotos paths={slip.files} closeLabel={all.docs.close} openFileLabel={all.docs.openFile} pageLabel={all.docs.pageOf} />
-        </section>
 
         <p className="text-xs text-muted">
           ℹ️ {t.disclaimer}{" "}
