@@ -52,6 +52,8 @@ export function AddressForm({ lang, t, initial }: { lang: string; t: Dictionary[
         if (found) {
           setAddress(found.address);
           if (found.name) setTitle((cur) => cur || found.name);
+        } else {
+          setError(t.addressNotFound);
         }
         setLocating(false);
       },

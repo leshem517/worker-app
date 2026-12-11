@@ -282,7 +282,8 @@
     "myLocation": "My location",
     "error": "That didn't work. Please try again.",
     "back": "Back",
-    "count": "{n} places"
+    "count": "{n} places",
+    "addressNotFound": "We saved your location, but couldn't find the written address. You can type it."
   },
   "pay": {
     "title": "My pay slips",
