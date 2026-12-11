@@ -14,9 +14,6 @@ export default async function MyInfoPage({ params }: PageProps<"/[lang]/my-info"
   if (!isLocale(lang)) notFound();
   const t = await getDictionary(lang);
   const m = t.myInfo;
-  const soon = [
-    { icon: "🚌", title: m.ravKav, hint: m.ravKavHint },
-  ];
 
   return (
     <>
@@ -40,11 +37,9 @@ export default async function MyInfoPage({ params }: PageProps<"/[lang]/my-info"
           <li>
             <Card icon="💰" title={m.salary} hint={m.salaryHint} href={`/${lang}/my-info/salary`} />
           </li>
-          {soon.map((item) => (
-            <li key={item.title}>
-              <Card icon={item.icon} title={item.title} hint={item.hint} badge={{ text: m.soon, tone: "brand" }} />
-            </li>
-          ))}
+          <li>
+            <Card icon="🚌" title={m.ravKav} hint={m.ravKavHint} href={`/${lang}/my-info/rav-kav`} />
+          </li>
         </ul>
       </main>
     </>

@@ -346,5 +346,25 @@
     "f_health": "Health insurance",
     "f_income_tax": "Income tax",
     "f_other": "Other"
+  },
+  "rav": {
+    "title": "Rav-Kav: bus and train",
+    "intro": "Rav-Kav is the card for public transport in Israel: buses, trains and the light rail. Here's how to get one, load it and use it.",
+    "s1t": "1. Get a card",
+    "s1b": "There are two kinds. An anonymous card can be bought at train stations, central bus stations and Rav-Kav service points, without ID. A personal card has your name and photo: if it's lost, it can be blocked and your balance saved. To order a personal card, go to a Rav-Kav service center with your passport.",
+    "s2t": "2. Load it",
+    "s2b": "The easiest way: the Rav-Kav Online app (or the HopOn app) on a phone with NFC. Open the app, hold the card to the back of the phone, choose what to load and pay by card. You can also load at machines in train stations and central bus stations.",
+    "s3t": "3. Ride",
+    "s3b": "On the bus: touch the card to the reader next to the driver every time you get on. On the train and light rail: touch the card at the gate when you enter and when you leave. Most buses don't take cash, so always have money loaded on the card.",
+    "s4t": "Tips",
+    "s4b": "Plan your route with the Moovit app: it shows which bus or train to take, in your language. Keep the card away from your phone and other cards in your wallet when you touch the reader. If you have a personal card and lose it, block it right away at a service center or on the Rav-Kav Online website.",
+    "links": "Official links",
+    "lSite": "Rav-Kav Online: load and manage your card",
+    "lFaq": "Rav-Kav questions and answers",
+    "lAndroid": "Rav-Kav Online app for Android",
+    "lIphone": "Rav-Kav Online app for iPhone",
+    "lMoovit": "Moovit: plan your trip",
+    "note": "Prices and rules can change. Check the official sites for the latest information.",
+    "back": "Back"
   }
 }
