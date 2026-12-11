@@ -11,6 +11,7 @@ import type { Locale } from "@/i18n/config";
 import { ensureTranslations, transcribeVoice, translateImage, type TranslationMap } from "./actions";
 import { Composer } from "./composer";
 import { ChatImage, VoicePlayer } from "./media";
+import { ContactCard, FileCard, LocationCard } from "./attachments";
 import { MESSAGE_COLUMNS, type ChatMessage } from "./types";
 
 export type { ChatMessage } from "./types";
@@ -265,7 +266,7 @@ export function ChatRoom({
   const needsTranslation = (m: ChatMessage) =>
     m.sender_id !== myId &&
     !m.deleted_at &&
-    m.kind !== "image" &&
+    (m.kind === "text" || m.kind === "voice") &&
     !!m.body &&
     m.source_lang !== lang &&
     !(m.id in translations);
@@ -327,6 +328,15 @@ export function ChatRoom({
     noText: t.imageNoText,
   };
 
+  const cardLabels = {
+    openFile: t.openFile,
+    waze: t.waze,
+    maps: t.maps,
+    call: t.call,
+    myLocation: t.myLocation,
+    whatsapp: t.whatsapp,
+  };
+
   // Keep the newest message in view.
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: "end" });
@@ -357,6 +367,12 @@ export function ChatRoom({
             <span dir="auto" className="w-full truncate text-sm">
               {pinned.kind === "image"
                 ? `📷 ${g.photo}`
+                : pinned.kind === "location"
+                  ? `📍 ${t.location}`
+                  : pinned.kind === "contact"
+                    ? `👤 ${t.contact}`
+                    : pinned.kind === "file"
+                      ? `📄 ${pinned.body ?? t.document}`
                 : pinned.kind === "voice" && !pinned.body
                   ? `🎤 ${g.voice}`
                   : (pinned.sender_id !== myId && translations[pinned.id]?.text) || pinned.body}
@@ -417,6 +433,11 @@ export function ChatRoom({
                   />
                 )}
                 {m.kind === "voice" && m.media_url && <VoicePlayer path={m.media_url} />}
+                {!m.deleted_at && m.kind === "file" && m.media_url && (
+                  <FileCard path={m.media_url} name={m.body} mine={mine} l={cardLabels} />
+                )}
+                {!m.deleted_at && m.kind === "location" && <LocationCard body={m.body} mine={mine} l={cardLabels} />}
+                {!m.deleted_at && m.kind === "contact" && <ContactCard body={m.body} mine={mine} l={cardLabels} />}
                 {!m.deleted_at && <MessageText
                   m={m}
                   mine={mine}
@@ -526,6 +547,7 @@ export function ChatRoom({
         </p>
       ) : (
         <Composer
+          lang={lang}
           t={t}
           conversationId={conversationId}
           onSent={add}
@@ -559,7 +581,7 @@ function MessageText({
   onToggle: () => void;
 }) {
   const muted = mine ? "text-white/80" : "text-muted";
-  if (m.kind === "image") return null;
+  if (m.kind !== "text" && m.kind !== "voice") return null;
   if (m.kind === "voice" && m.body === null) {
     return <p className={`mt-1 text-[11px] ${muted}`}>{t.transcribing}</p>;
   }

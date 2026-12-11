@@ -32,7 +32,7 @@ type Message = {
   id: string;
   conversation_id: string;
   sender_id: string | null;
-  kind: "text" | "voice" | "image";
+  kind: "text" | "voice" | "image" | "file" | "location" | "contact";
   body: string | null;
   media_url: string | null;
   deleted_at: string | null;
@@ -219,6 +219,11 @@ async function Staff() {
                       <img src={link} alt="התמונה שדווחה" className="max-h-64 w-auto rounded-lg object-contain" />
                     )}
                     {m.kind === "voice" && link && <audio controls src={link} className="w-full" />}
+                    {m.kind === "file" && link && (
+                      <a href={link} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand underline">
+                        📄 פתיחת הקובץ
+                      </a>
+                    )}
                     {m.body && (
                       <>
                         {hebrew.has(m.id) && <p className="font-semibold">{hebrew.get(m.id)}</p>}

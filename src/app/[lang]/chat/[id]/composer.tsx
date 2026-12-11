@@ -4,11 +4,23 @@ import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { shrinkImage } from "@/lib/image";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { addressFromPoint } from "../../my-info/addresses/actions";
 import { MEDIA_BUCKET, MESSAGE_COLUMNS, type ChatMessage } from "./types";
 import { transcribeVoice } from "./actions";
 
 const MAX_RECORDING_SECONDS = 120;
 const PHOTO_MAX_SIZE = 1600;
+const FILE_MAX_BYTES = 10 * 1024 * 1024;
+const DOCUMENT_TYPES =
+  ".pdf,.doc,.docx,.xls,.xlsx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain";
+const FILE_TYPES: Record<string, string> = {
+  pdf: "application/pdf",
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xls: "application/vnd.ms-excel",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  txt: "text/plain",
+};
 
 // The audio formats browsers can record, best first (Chrome/Android: webm,
 // iPhone: mp4).
@@ -19,20 +31,55 @@ const EXTENSIONS: Record<string, string> = {
   "audio/ogg": "ogg",
 };
 
+// The phone's contact picker (Android Chrome). Not every browser has it.
+type ContactsApi = { select(props: string[], opts: { multiple: boolean }): Promise<{ name?: string[]; tel?: string[] }[]> };
+
 type Props = {
+  lang: string;
   t: Dictionary["chats"];
   conversationId: string;
   onSent: (message: ChatMessage) => void;
   onTranscribed: (id: string, body: string) => void;
 };
 
-/** The bottom bar: type a message, send a photo, or record a voice message. */
-export function Composer({ t, conversationId, onSent, onTranscribed }: Props) {
+const icon = "size-6";
+function PlusIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className={icon} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+function MicIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className={icon} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+    </svg>
+  );
+}
+function SendIcon() {
+  // Drawn pointing right; flipped for right-to-left languages.
+  return (
+    <svg viewBox="0 0 24 24" className={`${icon} rtl:-scale-x-100`} fill="currentColor" aria-hidden>
+      <path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z" />
+    </svg>
+  );
+}
+
+/** The bottom bar: type a message, attach something, or record a voice message. */
+export function Composer({ lang, t, conversationId, onSent, onTranscribed }: Props) {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [recordingSeconds, setRecordingSeconds] = useState<number | null>(null);
-  const photoInput = useRef<HTMLInputElement>(null);
+  const [menu, setMenu] = useState<"closed" | "open" | "contact">("closed");
+  const [contactName, setContactName] = useState("");
+  const [contactTel, setContactTel] = useState("");
+  const galleryInput = useRef<HTMLInputElement>(null);
+  const cameraInput = useRef<HTMLInputElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const recorder = useRef<MediaRecorder | null>(null);
   const sendWhenStopped = useRef(false);
 
@@ -82,6 +129,7 @@ export function Composer({ t, conversationId, onSent, onTranscribed }: Props) {
   async function sendPhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
+    setMenu("closed");
     if (!file || busy) return;
     setBusy(true);
     setError(null);
@@ -94,6 +142,88 @@ export function Composer({ t, conversationId, onSent, onTranscribed }: Props) {
       setError(t.uploadError);
     }
     setBusy(false);
+  }
+
+  async function sendFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    setMenu("closed");
+    if (!file || busy) return;
+    setError(null);
+    if (file.size > FILE_MAX_BYTES) {
+      setError(t.fileTooBig);
+      return;
+    }
+    const extension = (file.name.split(".").pop() ?? "").toLowerCase();
+    const type = FILE_TYPES[extension];
+    if (!type) {
+      setError(t.uploadError);
+      return;
+    }
+    setBusy(true);
+    const path = await upload(file, extension, type);
+    if (path) await insertMessage({ kind: "file", media_url: path, body: file.name.slice(0, 200) });
+    setBusy(false);
+  }
+
+  function sendLocation() {
+    setMenu("closed");
+    setError(null);
+    if (!navigator.geolocation) {
+      setError(t.locationError);
+      return;
+    }
+    setBusy(true);
+    setStatus(t.locating);
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        const lat = Number(coords.latitude.toFixed(6));
+        const lng = Number(coords.longitude.toFixed(6));
+        const found = await addressFromPoint(lat, lng, lang).catch(() => null);
+        const address = found ? [found.name, found.address].filter(Boolean).join(", ") : "";
+        await insertMessage({ kind: "location", body: JSON.stringify({ lat, lng, address: address.slice(0, 300) }) });
+        setStatus(null);
+        setBusy(false);
+      },
+      () => {
+        setStatus(null);
+        setBusy(false);
+        setError(t.locationError);
+      },
+      { enableHighAccuracy: true, timeout: 15000 },
+    );
+  }
+
+  async function pickContact() {
+    setError(null);
+    const api = (navigator as Navigator & { contacts?: ContactsApi }).contacts;
+    if (!api?.select) {
+      // iPhone and computers: type the contact in by hand.
+      setMenu("contact");
+      return;
+    }
+    try {
+      const [picked] = await api.select(["name", "tel"], { multiple: false });
+      setMenu("closed");
+      if (!picked) return;
+      await sendContactCard(picked.name?.[0] ?? "", picked.tel?.[0] ?? "");
+    } catch {
+      setMenu("contact");
+    }
+  }
+
+  async function sendContactCard(name: string, tel: string) {
+    const cleanTel = tel.replace(/[^\d+\-\s()]/g, "").trim().slice(0, 30);
+    const cleanName = name.trim().slice(0, 100) || cleanTel;
+    if (!cleanTel) return;
+    setBusy(true);
+    const sent = await insertMessage({ kind: "contact", body: JSON.stringify({ name: cleanName, tel: cleanTel }) });
+    setBusy(false);
+    if (sent) {
+      setContactName("");
+      setContactTel("");
+      setMenu("closed");
+    }
   }
 
   async function startRecording() {
@@ -164,48 +294,130 @@ export function Composer({ t, conversationId, onSent, onTranscribed }: Props) {
   const time = recording
     ? `${Math.floor(recordingSeconds / 60)}:${String(recordingSeconds % 60).padStart(2, "0")}`
     : "";
+  const bar =
+    "mx-4 mt-2 mb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))] flex min-w-0 items-end gap-1 rounded-[1.6rem] border border-line bg-background p-1 shadow-soft";
+  const options = [
+    { emoji: "🖼️", label: t.gallery, tone: "bg-violet-100 dark:bg-violet-950", run: () => galleryInput.current?.click() },
+    { emoji: "📷", label: t.camera, tone: "bg-pink-100 dark:bg-pink-950", run: () => cameraInput.current?.click() },
+    { emoji: "📄", label: t.document, tone: "bg-blue-100 dark:bg-blue-950", run: () => fileInput.current?.click() },
+    { emoji: "📍", label: t.location, tone: "bg-green-100 dark:bg-green-950", run: sendLocation },
+    { emoji: "👤", label: t.contact, tone: "bg-amber-100 dark:bg-amber-950", run: pickContact },
+  ];
 
   return (
     <>
+      <input ref={galleryInput} type="file" accept="image/*" onChange={sendPhoto} className="hidden" />
+      <input ref={cameraInput} type="file" accept="image/*" capture="environment" onChange={sendPhoto} className="hidden" />
+      <input ref={fileInput} type="file" accept={DOCUMENT_TYPES} onChange={sendFile} className="hidden" />
+
+      {menu !== "closed" && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.attach}
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/30"
+          onClick={(e) => e.target === e.currentTarget && setMenu("closed")}
+        >
+          <div className="mx-3 mb-[max(1rem,env(safe-area-inset-bottom))] w-full max-w-md rounded-3xl bg-background p-4 shadow-xl">
+            {menu === "open" ? (
+              <ul className="grid grid-cols-5 gap-1">
+                {options.map((o) => (
+                  <li key={o.label}>
+                    <button
+                      type="button"
+                      onClick={o.run}
+                      className="flex w-full flex-col items-center gap-1.5 rounded-2xl py-2 text-xs hover:bg-surface"
+                    >
+                      <span className={`flex size-12 items-center justify-center rounded-full text-2xl ${o.tone}`}>
+                        {o.emoji}
+                      </span>
+                      {o.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <form
+                className="flex flex-col gap-3"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  sendContactCard(contactName, contactTel);
+                }}
+              >
+                <p className="font-semibold">👤 {t.contact}</p>
+                <input
+                  value={contactName}
+                  onChange={(e) => setContactName(e.target.value)}
+                  placeholder={t.contactName}
+                  aria-label={t.contactName}
+                  maxLength={100}
+                  className="min-h-12 rounded-xl border-2 border-line bg-background px-3 outline-none focus:border-brand"
+                />
+                <input
+                  value={contactTel}
+                  onChange={(e) => setContactTel(e.target.value)}
+                  placeholder={t.contactPhone}
+                  aria-label={t.contactPhone}
+                  type="tel"
+                  dir="ltr"
+                  maxLength={30}
+                  required
+                  className="min-h-12 rounded-xl border-2 border-line bg-background px-3 outline-none focus:border-brand"
+                />
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => setMenu("closed")} className="min-h-12 flex-1 rounded-xl border-2 border-line font-semibold">
+                    {t.cancel}
+                  </button>
+                  <button type="submit" disabled={busy} className="min-h-12 flex-1 rounded-xl bg-brand font-semibold text-white disabled:opacity-50">
+                    {t.sendContact}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      {status && (
+        <p role="status" className="mx-4 mt-2 text-center text-sm text-muted">
+          {status}
+        </p>
+      )}
+
       {recording ? (
-        <div className="flex items-center gap-2 mx-3 mt-2 mb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))] rounded-[1.75rem] border border-line bg-background p-1.5 shadow-soft">
+        <div className={`${bar} items-center`}>
           <button
             type="button"
             onClick={() => stopRecording(false)}
-            className="h-12 rounded-2xl border-2 border-line px-4 font-semibold"
+            className="h-10 shrink-0 rounded-full px-3 text-sm font-semibold text-muted hover:bg-surface"
           >
             {t.cancel}
           </button>
-          <p className="flex flex-1 items-center justify-center gap-2" role="status">
-            <span className="size-3 animate-pulse rounded-full bg-red-600" aria-hidden />
-            {t.recording} <span dir="ltr">{time}</span>
+          <p className="flex min-w-0 flex-1 items-center justify-center gap-2 text-sm" role="status">
+            <span className="size-2.5 animate-pulse rounded-full bg-red-500" aria-hidden />
+            <span className="truncate">{t.recording}</span> <span dir="ltr">{time}</span>
           </p>
           <button
             type="button"
             onClick={() => stopRecording(true)}
-            className="h-12 rounded-2xl bg-brand px-4 font-semibold text-white"
+            aria-label={t.stopAndSend}
+            title={t.stopAndSend}
+            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand text-white"
           >
-            {t.stopAndSend}
+            <SendIcon />
           </button>
         </div>
       ) : (
-        <form onSubmit={sendText} className="flex items-end gap-2 mx-3 mt-2 mb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))] rounded-[1.75rem] border border-line bg-background p-1.5 shadow-soft">
-          <input
-            ref={photoInput}
-            type="file"
-            accept="image/*"
-            onChange={sendPhoto}
-            className="hidden"
-          />
+        <form onSubmit={sendText} className={bar}>
           <button
             type="button"
-            onClick={() => photoInput.current?.click()}
+            onClick={() => setMenu("open")}
             disabled={busy}
-            aria-label={t.sendPhoto}
-            title={t.sendPhoto}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xl disabled:opacity-50"
+            aria-label={t.attach}
+            title={t.attach}
+            className="flex size-10 shrink-0 items-center justify-center rounded-full text-brand hover:bg-surface disabled:opacity-40"
           >
-            📷
+            <PlusIcon />
           </button>
           <textarea
             value={draft}
@@ -222,15 +434,17 @@ export function Composer({ t, conversationId, onSent, onTranscribed }: Props) {
             rows={1}
             maxLength={4000}
             dir="auto"
-            className="max-h-32 min-h-11 flex-1 resize-none rounded-3xl border-2 border-transparent bg-surface px-4 py-2 outline-none focus:border-brand"
+            className="max-h-32 min-h-10 w-0 min-w-0 flex-1 resize-none rounded-[1.25rem] bg-surface px-3.5 py-2 outline-none focus:ring-2 focus:ring-brand/40"
           />
           {draft.trim() ? (
             <button
               type="submit"
               disabled={busy}
-              className="h-11 shrink-0 rounded-full bg-brand px-5 font-semibold text-white shadow-soft disabled:opacity-50"
+              aria-label={t.send}
+              title={t.send}
+              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand text-white disabled:opacity-50"
             >
-              {t.send}
+              <SendIcon />
             </button>
           ) : (
             <button
@@ -239,15 +453,15 @@ export function Composer({ t, conversationId, onSent, onTranscribed }: Props) {
               disabled={busy}
               aria-label={t.record}
               title={t.record}
-              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand text-xl text-white shadow-soft disabled:opacity-50"
+              className="flex size-10 shrink-0 items-center justify-center rounded-full text-brand hover:bg-surface disabled:opacity-40"
             >
-              🎤
+              <MicIcon />
             </button>
           )}
         </form>
       )}
       {error && (
-        <p role="alert" className="bg-red-50 px-4 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">
+        <p role="alert" className="mx-4 mb-2 rounded-xl bg-red-50 px-4 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">
           {error}
         </p>
       )}

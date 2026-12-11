@@ -53,7 +53,7 @@ export async function ensureTranslations(
     const source = (m.source_lang as string | null) ?? null;
     if (cachedText.has(m.id)) {
       result[m.id] = { source, text: cachedText.get(m.id)! };
-    } else if (m.kind === "image" || !m.body || source === lang || source === "und") {
+    } else if ((m.kind !== "text" && m.kind !== "voice") || !m.body || source === lang || source === "und") {
       // Photos have no text; a voice message is translated once it has a transcript.
       result[m.id] = { source, text: null };
     } else {

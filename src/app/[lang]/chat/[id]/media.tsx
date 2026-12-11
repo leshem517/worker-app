@@ -9,7 +9,7 @@ import { MEDIA_BUCKET } from "./types";
 const LINK_SECONDS = 60 * 60;
 const links = new Map<string, { url: string; expires: number }>();
 
-function useMediaLink(path: string | null) {
+export function useMediaLink(path: string | null) {
   const [url, setUrl] = useState<string | null>(() => {
     const cached = path ? links.get(path) : undefined;
     return cached && cached.expires > Date.now() ? cached.url : null;

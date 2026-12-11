@@ -1,7 +1,7 @@
 export type ChatMessage = {
   id: string;
   sender_id: string | null;
-  kind: "text" | "voice" | "image";
+  kind: "text" | "voice" | "image" | "file" | "location" | "contact";
   body: string | null;
   source_lang: string | null;
   media_url: string | null;

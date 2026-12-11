@@ -19,7 +19,7 @@ type ChatRow = {
   avatar_url: string | null;
   last_message_at: string;
   last_body: string | null;
-  last_kind: "text" | "voice" | "image" | null;
+  last_kind: "text" | "voice" | "image" | "file" | "location" | "contact" | null;
   last_sender: string | null;
   unread: boolean;
   other_user: string | null;
@@ -58,6 +58,9 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
     const text =
       c.last_kind === "image" ? `📷 ${t.chats.photo}`
       : c.last_kind === "voice" ? `🎤 ${t.chats.voice}`
+      : c.last_kind === "location" ? `📍 ${t.chats.location}`
+      : c.last_kind === "contact" ? `👤 ${t.chats.contact}`
+      : c.last_kind === "file" ? `📄 ${c.last_body ?? t.chats.document}`
       : c.last_body ?? "";
     return c.last_sender === user!.id && text ? `${t.chats.you}: ${text}` : text;
   }
