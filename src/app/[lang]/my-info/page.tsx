@@ -36,6 +36,9 @@ export default async function MyInfoPage({ params }: PageProps<"/[lang]/my-info"
             <Card icon="🏠" title={m.addresses} hint={m.addressesHint} href={`/${lang}/my-info/addresses`} />
           </li>
           <li>
+            <Card icon="📍" title={m.nearby} hint={m.nearbyHint} href={`/${lang}/my-info/nearby`} />
+          </li>
+          <li>
             <Card icon="💰" title={m.salary} hint={m.salaryHint} href={`/${lang}/my-info/salary`} />
           </li>
           <li>

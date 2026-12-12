@@ -217,7 +217,9 @@
     "rates": "Exchange rates",
     "ratesUpdated": "Updated {time}",
     "compare": "Compare prices",
-    "compareHint": "Phone plans, credit cards and banks"
+    "compareHint": "Phone plans, credit cards and banks",
+    "nearby": "Near me",
+    "nearbyHint": "Public shelters and pharmacies"
   },
   "docs": {
     "title": "My documents",
@@ -406,5 +408,23 @@
     "banksHint": "Accounts, fees and sending money home",
     "soon": "Soon",
     "back": "Back"
+  },
+  "nearby": {
+    "title": "Near me",
+    "back": "Back",
+    "shelter": "Public shelters",
+    "shelterHint": "Find the shelter closest to you now, before you need it.",
+    "pharmacy": "Pharmacies",
+    "pharmacyHint": "The map shows opening hours and a phone number.",
+    "maps": "Google Maps",
+    "waze": "Waze",
+    "openNow": "Open now",
+    "warning": "The map may miss shelters, and some may be locked. Check the place in advance and ask your employer or landlord where your protected space is.",
+    "alarm": "During a siren, don't search on your phone. Go at once to the closest protected space.",
+    "save": "Save my shelter in My addresses",
+    "official": "Home Front Command",
+    "call": "Call 104, information line",
+    "android": "Alerts app for Android",
+    "iphone": "Alerts app for iPhone"
   }
 }
