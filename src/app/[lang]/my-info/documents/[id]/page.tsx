@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icon";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -48,12 +49,12 @@ async function DocumentView({ lang, id, t }: { lang: Locale; id: string; t: Dict
 
   return (
     <>
-      <BackHeader lang={lang} href={`/${lang}/my-info/documents`} backLabel={t.back} title={`${DOC_ICONS[doc.kind]} ${docName(doc, t)}`}>
+      <BackHeader lang={lang} href={`/${lang}/my-info/documents`} backLabel={t.back} title={<><Icon name={DOC_ICONS[doc.kind]} lead />{docName(doc, t)}</>}>
         <Link
           href={`/${lang}/my-info/documents/${doc.id}/edit`}
           className="rounded-full border-2 border-brand px-4 py-1.5 text-sm font-semibold text-brand"
         >
-          ✏️ {t.edit}
+          <Icon name="edit" lead />{t.edit}
         </Link>
       </BackHeader>
       <div className="flex flex-col gap-5 px-5 py-4">

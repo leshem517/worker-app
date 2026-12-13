@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icon";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -68,7 +69,7 @@ async function Join({ lang, code, t }: { lang: Locale; code: string; t: Dictiona
       <Avatar url={invite.avatar_url} name={name} size={96} />
       <bdi className="text-2xl font-bold">{name}</bdi>
       <p className="text-muted">
-        {invite.type === "community" ? `🌍 ${g.community}` : `🔒 ${g.group}`} ·{" "}
+        {invite.type === "community" ? <><Icon name="community" lead />{g.community}</> : <><Icon name="lock" lead />{g.group}</>} ·{" "}
         {g.membersCount.replace("{n}", String(invite.member_count))}
       </p>
       {invite.description && (

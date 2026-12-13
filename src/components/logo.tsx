@@ -4,8 +4,8 @@ export function LogoMark({ size = 36 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
       <defs>
         <linearGradient id="logo-bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#7c3aed" />
-          <stop offset="1" stopColor="#4f46e5" />
+          <stop offset="0" stopColor="#9a8bf2" />
+          <stop offset="1" stopColor="#7c9cf0" />
         </linearGradient>
       </defs>
       <rect width="64" height="64" rx="16" fill="url(#logo-bg)" />
@@ -15,11 +15,11 @@ export function LogoMark({ size = 36 }: { size?: number }) {
       />
       <path
         d="M46 26h4a6 6 0 0 1 6 6v9a6 6 0 0 1-6 6h-2v5l-6-5h-9a6 6 0 0 1-5.2-3H38a8 8 0 0 0 8-8z"
-        fill="#c4b5fd"
+        fill="#dcd6ff"
       />
-      <circle cx="19" cy="29" r="2.6" fill="#6d28d9" />
-      <circle cx="26" cy="29" r="2.6" fill="#6d28d9" />
-      <circle cx="33" cy="29" r="2.6" fill="#6d28d9" />
+      <circle cx="19" cy="29" r="2.6" fill="#7565dc" />
+      <circle cx="26" cy="29" r="2.6" fill="#7565dc" />
+      <circle cx="33" cy="29" r="2.6" fill="#7565dc" />
     </svg>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon, IconTile } from "@/components/icon";
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { shrinkImage } from "@/lib/image";
@@ -295,13 +296,13 @@ export function Composer({ lang, t, conversationId, onSent, onTranscribed }: Pro
     ? `${Math.floor(recordingSeconds / 60)}:${String(recordingSeconds % 60).padStart(2, "0")}`
     : "";
   const bar =
-    "mx-5 mt-2.5 mb-(--chat-bottom) flex min-w-0 shrink-0 items-end gap-1 rounded-[1.6rem] border border-line bg-background p-1 shadow-soft";
+    "mx-5 mt-2.5 mb-(--chat-bottom) flex min-w-0 shrink-0 items-end gap-1 rounded-[1.75rem] bg-background/85 p-1.5 shadow-soft backdrop-blur-xl";
   const options = [
-    { emoji: "🖼️", label: t.gallery, tone: "bg-violet-100 dark:bg-violet-950", run: () => galleryInput.current?.click() },
-    { emoji: "📷", label: t.camera, tone: "bg-pink-100 dark:bg-pink-950", run: () => cameraInput.current?.click() },
-    { emoji: "📄", label: t.document, tone: "bg-blue-100 dark:bg-blue-950", run: () => fileInput.current?.click() },
-    { emoji: "📍", label: t.location, tone: "bg-green-100 dark:bg-green-950", run: sendLocation },
-    { emoji: "👤", label: t.contact, tone: "bg-amber-100 dark:bg-amber-950", run: pickContact },
+    { icon: "image" as const, label: t.gallery, run: () => galleryInput.current?.click() },
+    { icon: "camera" as const, label: t.camera, run: () => cameraInput.current?.click() },
+    { icon: "file" as const, label: t.document, run: () => fileInput.current?.click() },
+    { icon: "pin" as const, label: t.location, run: sendLocation },
+    { icon: "contact" as const, label: t.contact, run: pickContact },
   ];
 
   return (
@@ -315,10 +316,10 @@ export function Composer({ lang, t, conversationId, onSent, onTranscribed }: Pro
           role="dialog"
           aria-modal="true"
           aria-label={t.attach}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/30"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-[#2b2350]/25 backdrop-blur-[2px]"
           onClick={(e) => e.target === e.currentTarget && setMenu("closed")}
         >
-          <div className="mx-3 mb-[max(1rem,env(safe-area-inset-bottom))] w-full max-w-md rounded-3xl bg-background p-4 shadow-xl">
+          <div className="mx-3 mb-[max(1rem,env(safe-area-inset-bottom))] w-full max-w-md rounded-[2rem] bg-background p-5 shadow-xl">
             {menu === "open" ? (
               <ul className="grid grid-cols-5 gap-1">
                 {options.map((o) => (
@@ -328,9 +329,7 @@ export function Composer({ lang, t, conversationId, onSent, onTranscribed }: Pro
                       onClick={o.run}
                       className="flex w-full flex-col items-center gap-1.5 rounded-2xl py-2 text-xs hover:bg-surface"
                     >
-                      <span className={`flex size-12 items-center justify-center rounded-full text-2xl ${o.tone}`}>
-                        {o.emoji}
-                      </span>
+                      <IconTile name={o.icon} className="size-14 text-2xl" />
                       {o.label}
                     </button>
                   </li>
@@ -344,14 +343,14 @@ export function Composer({ lang, t, conversationId, onSent, onTranscribed }: Pro
                   sendContactCard(contactName, contactTel);
                 }}
               >
-                <p className="font-semibold">👤 {t.contact}</p>
+                <p className="font-semibold"><Icon name="user" lead />{t.contact}</p>
                 <input
                   value={contactName}
                   onChange={(e) => setContactName(e.target.value)}
                   placeholder={t.contactName}
                   aria-label={t.contactName}
                   maxLength={100}
-                  className="min-h-12 rounded-xl border-2 border-line bg-background px-3 outline-none focus:border-brand"
+                  className="min-h-12 rounded-xl border border-line bg-background px-3 outline-none focus:border-brand"
                 />
                 <input
                   value={contactTel}
@@ -362,10 +361,10 @@ export function Composer({ lang, t, conversationId, onSent, onTranscribed }: Pro
                   dir="ltr"
                   maxLength={30}
                   required
-                  className="min-h-12 rounded-xl border-2 border-line bg-background px-3 outline-none focus:border-brand"
+                  className="min-h-12 rounded-xl border border-line bg-background px-3 outline-none focus:border-brand"
                 />
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => setMenu("closed")} className="min-h-12 flex-1 rounded-xl border-2 border-line font-semibold">
+                  <button type="button" onClick={() => setMenu("closed")} className="min-h-12 flex-1 rounded-xl border border-line font-semibold">
                     {t.cancel}
                   </button>
                   <button type="submit" disabled={busy} className="min-h-12 flex-1 rounded-xl bg-brand font-semibold text-white disabled:opacity-50">
@@ -434,7 +433,7 @@ export function Composer({ lang, t, conversationId, onSent, onTranscribed }: Pro
             rows={1}
             maxLength={4000}
             dir="auto"
-            className="max-h-32 min-h-10 w-0 min-w-0 flex-1 resize-none rounded-[1.25rem] bg-surface px-3.5 py-2 outline-none focus:ring-2 focus:ring-brand/40"
+            className="max-h-32 min-h-10 w-0 min-w-0 flex-1 resize-none bg-transparent px-2 py-2 outline-none"
           />
           {draft.trim() ? (
             <button

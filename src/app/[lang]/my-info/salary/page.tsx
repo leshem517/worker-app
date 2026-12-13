@@ -1,3 +1,4 @@
+import { Icon, IconTile } from "@/components/icon";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -16,7 +17,7 @@ export default async function SalaryPage({ params }: PageProps<"/[lang]/my-info/
   const t = await getDictionary(lang);
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col pb-4">
-      <BackHeader lang={lang} href={`/${lang}/my-info`} backLabel={t.pay.back} title={`💰 ${t.pay.title}`} />
+      <BackHeader lang={lang} href={`/${lang}/my-info`} backLabel={t.pay.back} title={<><Icon name="money" lead />{t.pay.title}</>} />
       <Suspense fallback={<div className="h-64" />}>
         <PayslipList lang={lang} t={t.pay} />
       </Suspense>
@@ -38,7 +39,7 @@ async function PayslipList({ lang, t }: { lang: Locale; t: Dictionary["pay"] }) 
   return (
     <div className="flex flex-col gap-4 px-5 pt-4">
       <p className="text-muted">{t.intro}</p>
-      <p className="rounded-2xl bg-brand-soft p-3 text-sm">🔒 {t.privacy}</p>
+      <p className="rounded-2xl bg-brand-soft p-3 text-sm"><Icon name="lock" lead />{t.privacy}</p>
       <Overview data={overview(slips)} lang={lang} t={t} />
       {slips.length === 0 ? (
         <p className="py-4 text-center text-muted">{t.empty}</p>
@@ -57,9 +58,7 @@ async function PayslipList({ lang, t }: { lang: Locale; t: Dictionary["pay"] }) 
                   href={`/${lang}/my-info/salary/${s.id}`}
                   className="flex items-center gap-4 rounded-2xl bg-surface p-4 shadow-soft"
                 >
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-2xl">
-                    💰
-                  </span>
+                  <IconTile name="money" />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate font-semibold">{s.period ? monthName(s.period, lang) : t.noMonth}</span>
                     {s.net_pay != null && (
@@ -79,10 +78,10 @@ async function PayslipList({ lang, t }: { lang: Locale; t: Dictionary["pay"] }) 
         href={`/${lang}/my-info/salary/new`}
         className="flex min-h-12 items-center justify-center rounded-2xl bg-brand font-semibold text-white shadow-soft"
       >
-        📷 {t.add}
+        <Icon name="camera" lead />{t.add}
       </Link>
       <p className="text-xs text-muted">
-        ℹ️ {t.disclaimer}{" "}
+        <Icon name="info" lead />{t.disclaimer}{" "}
         <a href={KAV_LAOVED} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand underline">
           {t.kavLaoved}
         </a>

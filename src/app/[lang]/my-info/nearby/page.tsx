@@ -1,3 +1,4 @@
+import { Icon, IconTile } from "@/components/icon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
@@ -11,9 +12,9 @@ const maps = (q: string) => `https://www.google.com/maps/search/?api=1&query=${e
 const waze = (q: string) => `https://waze.com/ul?q=${encodeURIComponent(q)}`;
 
 const OFFICIAL = [
-  { key: "call", icon: "📞", href: "tel:104" },
-  { key: "android", icon: "🤖", href: "https://play.google.com/store/apps/details?id=com.alert.meserhadash" },
-  { key: "iphone", icon: "🍎", href: "https://apps.apple.com/il/app/id1542010719" },
+  { key: "call", icon: "phone" as const, href: "tel:104" },
+  { key: "android", icon: "smartphone" as const, href: "https://play.google.com/store/apps/details?id=com.alert.meserhadash" },
+  { key: "iphone", icon: "smartphone" as const, href: "https://apps.apple.com/il/app/id1542010719" },
 ] as const;
 
 export default async function NearbyPage({ params }: PageProps<"/[lang]/my-info/nearby">) {
@@ -22,7 +23,7 @@ export default async function NearbyPage({ params }: PageProps<"/[lang]/my-info/
   const t = (await getDictionary(lang)).nearby;
   const places = [
     {
-      icon: "🛡️",
+      icon: "shield" as const,
       title: t.shelter,
       hint: t.shelterHint,
       links: [
@@ -31,7 +32,7 @@ export default async function NearbyPage({ params }: PageProps<"/[lang]/my-info/
       ],
     },
     {
-      icon: "💊",
+      icon: "pill" as const,
       title: t.pharmacy,
       hint: t.pharmacyHint,
       links: [
@@ -43,13 +44,13 @@ export default async function NearbyPage({ params }: PageProps<"/[lang]/my-info/
   ];
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col pb-4">
-      <BackHeader lang={lang} href={`/${lang}/my-info`} backLabel={t.back} title={`📍 ${t.title}`} />
+      <BackHeader lang={lang} href={`/${lang}/my-info`} backLabel={t.back} title={<><Icon name="pin" lead />{t.title}</>} />
       <div className="flex flex-col gap-4 px-5 pt-4">
-        <p className="rounded-2xl bg-red-50 p-4 font-semibold text-red-800 dark:bg-red-950 dark:text-red-200">🚨 {t.alarm}</p>
+        <p className="rounded-2xl bg-red-50 p-4 font-semibold text-red-800 dark:bg-red-950 dark:text-red-200"><Icon name="siren" lead />{t.alarm}</p>
         {places.map((p, i) => (
           <section key={p.title} className="flex flex-col gap-3 rounded-2xl bg-surface p-4 shadow-soft">
             <div className="flex gap-3">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-2xl">{p.icon}</span>
+              <IconTile name={p.icon} />
               <div className="flex min-w-0 flex-col">
                 <h2 className="text-lg font-bold">{p.title}</h2>
                 <p className="text-sm text-muted">{p.hint}</p>
@@ -63,7 +64,7 @@ export default async function NearbyPage({ params }: PageProps<"/[lang]/my-info/
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`flex min-h-12 flex-1 items-center justify-center rounded-xl px-3 text-center font-semibold ${
-                    j === 0 ? "bg-brand text-white" : "border-2 border-line bg-background text-brand"
+                    j === 0 ? "bg-brand text-white" : "border border-line bg-background text-brand"
                   }`}
                 >
                   {l.label}
@@ -72,9 +73,9 @@ export default async function NearbyPage({ params }: PageProps<"/[lang]/my-info/
             </div>
             {i === 0 && (
               <>
-                <p className="text-sm leading-relaxed">⚠️ {t.warning}</p>
+                <p className="text-sm leading-relaxed"><Icon name="warning" lead />{t.warning}</p>
                 <Link href={`/${lang}/my-info/addresses/new`} className="font-semibold text-brand underline">
-                  🏠 {t.save}
+                  <Icon name="home" lead />{t.save}
                 </Link>
               </>
             )}
@@ -87,9 +88,9 @@ export default async function NearbyPage({ params }: PageProps<"/[lang]/my-info/
               key={l.key}
               href={l.href}
               {...(l.key === "call" ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-              className="flex min-h-12 items-center gap-3 rounded-xl border-2 border-line px-3 font-semibold text-brand"
+              className="flex min-h-12 items-center gap-3 rounded-xl border border-line px-3 font-semibold text-brand"
             >
-              <span className="text-xl">{l.icon}</span>
+              <IconTile name={l.icon} className="size-9 text-base" />
               <span className="flex-1">{t[l.key]}</span>
             </a>
           ))}

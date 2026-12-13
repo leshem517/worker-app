@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icon";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -166,13 +167,13 @@ async function Staff() {
     <>
       <header className="flex items-center gap-3 border-b border-line bg-background px-3 py-2">
         <Link href="/he" aria-label="חזרה" className="rounded-full p-2 text-2xl leading-none hover:bg-surface">
-          →
+          <Icon name="back" />
         </Link>
-        <h1 className="text-lg font-semibold">🛡️ מסך ניהול – דיווחים פתוחים ({reports.length})</h1>
+        <h1 className="text-lg font-semibold"><Icon name="shield" lead />מסך ניהול – דיווחים פתוחים ({reports.length})</h1>
       </header>
 
       {reports.length === 0 ? (
-        <p className="px-4 py-12 text-center text-muted">אין דיווחים פתוחים. 🎉</p>
+        <p className="px-4 py-12 text-center text-muted">אין דיווחים פתוחים.</p>
       ) : (
         <ul className="divide-y divide-line">
           {reports.map((r) => {
@@ -221,7 +222,7 @@ async function Staff() {
                     {m.kind === "voice" && link && <audio controls src={link} className="w-full" />}
                     {m.kind === "file" && link && (
                       <a href={link} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand underline">
-                        📄 פתיחת הקובץ
+                        <Icon name="file" lead />פתיחת הקובץ
                       </a>
                     )}
                     {m.body && (

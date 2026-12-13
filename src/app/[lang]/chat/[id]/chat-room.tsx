@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
@@ -74,7 +75,7 @@ export function ChatRoom({
   const pinnedIdRef = useRef<string | null>(initialPinned?.id ?? null);
   // The message being reported, if any.
   const [reporting, setReporting] = useState<string | null>(null);
-  // The message whose "⋯" menu is open, if any.
+  // The message whose "more" menu is open, if any.
   const [menuFor, setMenuFor] = useState<ChatMessage | null>(null);
   const [messages, setMessages] = useState(initialMessages);
   const [translations, setTranslations] = useState<TranslationMap>(initialTranslations);
@@ -384,9 +385,9 @@ export function ChatRoom({
 
   return (
     <>
-      <header className="relative z-10 mx-5 mt-[max(0.75rem,env(safe-area-inset-top))] mb-2.5 flex shrink-0 items-center gap-2 rounded-[1.75rem] bg-brand px-2 py-2.5 text-white shadow-[0_6px_20px_rgb(80_30_180/0.28)]">
+      <header className="relative z-10 mx-5 mt-[max(0.75rem,env(safe-area-inset-top))] mb-2.5 flex shrink-0 items-center gap-2 rounded-[2rem] bg-background/65 px-2 py-2 shadow-soft backdrop-blur-xl">
         {back}
-        <span className="shrink-0 rounded-full bg-white/25 p-[3px]">
+        <span className="shrink-0 bg-fan rounded-full p-[3px]">
           <Avatar url={picture} name={title} size={46} />
         </span>
         <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
@@ -405,12 +406,12 @@ export function ChatRoom({
               onClick={toggleBilingual}
               aria-pressed={bilingual}
               className={`shrink-0 rounded-full px-2.5 py-1 text-xs leading-none font-semibold ${
-                bilingual ? "bg-white text-violet-800" : "bg-white/20 text-white"
+                bilingual ? "bg-(--brand) text-background" : "bg-brand-soft text-brand"
               }`}
             >
-              🌐 {t.bilingual}
+              <Icon name="languages" lead />{t.bilingual}
             </button>
-            {subtitle && <span className="truncate text-xs text-white/85">{subtitle}</span>}
+            {subtitle && <span className="truncate text-xs text-muted">{subtitle}</span>}
           </div>
         </div>
         {menu}
@@ -422,18 +423,18 @@ export function ChatRoom({
             onClick={() => jumpTo(pinned.id)}
             className="flex min-w-0 flex-1 flex-col items-start text-start"
           >
-            <span className="text-xs font-semibold text-brand">📌 {g.pinned}</span>
+            <span className="text-xs font-semibold text-brand"><Icon name="tack" lead />{g.pinned}</span>
             <span dir="auto" className="w-full truncate text-sm">
               {pinned.kind === "image"
-                ? `📷 ${g.photo}`
+                ? <><Icon name="camera" lead />{g.photo}</>
                 : pinned.kind === "location"
-                  ? `📍 ${t.location}`
+                  ? <><Icon name="pin" lead />{t.location}</>
                   : pinned.kind === "contact"
-                    ? `👤 ${t.contact}`
+                    ? <><Icon name="user" lead />{t.contact}</>
                     : pinned.kind === "file"
-                      ? `📄 ${pinned.body ?? t.document}`
+                      ? <><Icon name="file" lead />{pinned.body ?? t.document}</>
                 : pinned.kind === "voice" && !pinned.body
-                  ? `🎤 ${g.voice}`
+                  ? <><Icon name="mic" lead />{g.voice}</>
                   : (pinned.sender_id !== myId && translations[pinned.id]?.text) || pinned.body}
             </span>
           </button>
@@ -445,7 +446,7 @@ export function ChatRoom({
               title={g.unpin}
               className="rounded-full p-2 text-muted hover:bg-surface"
             >
-              ✕
+              <Icon name="close" />
             </button>
           )}
         </div>
@@ -456,9 +457,9 @@ export function ChatRoom({
           const box = e.currentTarget;
           atEnd.current = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
         }}
-        className="chat-wallpaper mx-5 min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-3xl border border-line"
+        className="chat-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain"
       >
-        <div className="flex min-h-full flex-col p-3.5">
+        <div className="flex min-h-full flex-col px-5 py-4">
         {messages.length === 0 && (
           <p className="m-auto text-muted">{t.noMessages}</p>
         )}
@@ -470,18 +471,18 @@ export function ChatRoom({
           const sameSender = !newDay && prev?.sender_id === m.sender_id;
           const showName = isGroup && !mine && !sameSender;
           return (
-            <div key={m.id} className={sameSender ? "mt-0.5" : "mt-2.5"}>
+            <div key={m.id} className={sameSender ? "mt-1" : "mt-3"}>
             {newDay && (
               <div className="sticky top-0 z-[1] my-2 flex justify-center">
-                <span className="rounded-full bg-background/90 px-3 py-1 text-xs font-semibold text-muted shadow-soft backdrop-blur">
+                <span className="rounded-full bg-background/70 px-3 py-1 text-xs font-medium text-muted backdrop-blur-md">
                   {formatDayLabel(m.created_at, lang)}
                 </span>
               </div>
             )}
             <div id={`msg-${m.id}`} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
               <div
-                className={`max-w-[78%] rounded-3xl px-3.5 py-2 shadow-soft ${
-                  mine ? "rounded-ee-md bg-brand text-white" : "rounded-es-md bg-bubble-other"
+                className={`max-w-[80%] rounded-[1.4rem] px-4 py-2.5 shadow-bubble ${
+                  mine ? "bubble-mine rounded-ee-lg" : "rounded-es-lg bg-bubble-other"
                 }`}
               >
                 {showName && (
@@ -490,7 +491,7 @@ export function ChatRoom({
                   </bdi>
                 )}
                 {m.deleted_at && (
-                  <p className={`italic ${mine ? "text-white/80" : "text-muted"}`}>🚫 {deletedText(m)}</p>
+                  <p className={`italic ${mine ? "text-foreground/60" : "text-muted"}`}><Icon name="ban" lead />{deletedText(m)}</p>
                 )}
                 {m.kind === "image" && m.media_url && (
                   <ChatImage
@@ -516,7 +517,7 @@ export function ChatRoom({
                   onToggle={() => toggleOriginal(m.id)}
                 />}
                 <p
-                  className={`flex items-center justify-end gap-2 text-[11px] ${mine ? "text-white/80" : "text-muted"}`}
+                  className={`flex items-center justify-end gap-2 text-[11px] ${mine ? "text-foreground/60" : "text-muted"}`}
                 >
                   <button
                     type="button"
@@ -525,7 +526,7 @@ export function ChatRoom({
                     title={t.messageOptions}
                     className="px-1 text-sm leading-none opacity-60 hover:opacity-100"
                   >
-                    {pinned?.id === m.id ? "📌" : "⋯"}
+                    {pinned?.id === m.id ? <Icon name="tack" /> : <Icon name="more" />}
                   </button>
                   {formatMessageTime(m.created_at, lang)}
                 </p>
@@ -553,9 +554,9 @@ export function ChatRoom({
                   setPin(pinned?.id === menuFor.id ? null : menuFor.id);
                   setMenuFor(null);
                 }}
-                className="min-h-12 rounded-xl border-2 border-line text-start px-4"
+                className="min-h-12 rounded-xl border border-line text-start px-4"
               >
-                📌 {pinned?.id === menuFor.id ? g.unpin : g.pin}
+                <Icon name="tack" lead />{pinned?.id === menuFor.id ? g.unpin : g.pin}
               </button>
             )}
             {menuFor.sender_id !== myId && !menuFor.deleted_at && (
@@ -565,17 +566,17 @@ export function ChatRoom({
                   setReporting(menuFor.id);
                   setMenuFor(null);
                 }}
-                className="min-h-12 rounded-xl border-2 border-line text-start px-4"
+                className="min-h-12 rounded-xl border border-line text-start px-4"
               >
-                ⚑ {s.reportMessage}
+                <Icon name="flag" lead />{s.reportMessage}
               </button>
             )}
             <button
               type="button"
               onClick={() => deleteMessage(menuFor, false)}
-              className="min-h-12 rounded-xl border-2 border-line text-start px-4"
+              className="min-h-12 rounded-xl border border-line text-start px-4"
             >
-              🗑️ {t.deleteForMe}
+              <Icon name="trash" lead />{t.deleteForMe}
             </button>
             {!menuFor.deleted_at && (menuFor.sender_id === myId || (isAdmin && isGroup)) && (
               <button
@@ -583,7 +584,7 @@ export function ChatRoom({
                 onClick={() => deleteMessage(menuFor, true)}
                 className="min-h-12 rounded-xl border-2 border-red-300 text-start px-4 text-red-700 dark:text-red-300"
               >
-                🗑️ {t.deleteForEveryone}
+                <Icon name="trash" lead />{t.deleteForEveryone}
               </button>
             )}
             <button
@@ -606,11 +607,11 @@ export function ChatRoom({
       )}
       {blocked ? (
         <p className="mx-5 mt-2.5 mb-(--chat-bottom) shrink-0 rounded-3xl border border-line bg-background px-4 py-4 text-center text-muted shadow-soft">
-          🚫 {s.blockedNotice}
+          <Icon name="ban" lead />{s.blockedNotice}
         </p>
       ) : adminsOnly && !isAdmin ? (
         <p className="mx-5 mt-2.5 mb-(--chat-bottom) shrink-0 rounded-3xl border border-line bg-background px-4 py-4 text-center text-muted shadow-soft">
-          🔒 {g.adminsOnlyNotice}
+          <Icon name="lock" lead />{g.adminsOnlyNotice}
         </p>
       ) : (
         <Composer
@@ -647,7 +648,7 @@ function MessageText({
   showOriginal: boolean;
   onToggle: () => void;
 }) {
-  const muted = mine ? "text-white/80" : "text-muted";
+  const muted = mine ? "text-foreground/60" : "text-muted";
   if (m.kind !== "text" && m.kind !== "voice") return null;
   if (m.kind === "voice" && m.body === null) {
     return <p className={`mt-1 text-[11px] ${muted}`}>{t.transcribing}</p>;

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { MEDIA_BUCKET } from "./types";
@@ -108,7 +109,7 @@ function ImageViewer({
           aria-label={labels.close}
           className="flex h-12 items-center gap-2 rounded-full bg-white/15 px-4 text-lg font-semibold"
         >
-          ✕ {labels.close}
+          <Icon name="close" lead />{labels.close}
         </button>
       </div>
       <div className="flex min-h-0 flex-1 items-center justify-center px-2">
@@ -128,7 +129,7 @@ function ImageViewer({
         {translation === "" && <p className="text-sm text-white/70">{labels.noText}</p>}
         {translation && (
           <>
-            <p className="mb-1 text-xs font-semibold text-white/70">🌐 {labels.title}</p>
+            <p className="mb-1 text-xs font-semibold text-white/70"><Icon name="languages" lead />{labels.title}</p>
             <p dir="auto" className="whitespace-pre-wrap break-words">{translation}</p>
           </>
         )}

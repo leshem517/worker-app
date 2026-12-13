@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon, type IconName } from "@/components/icon";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -17,7 +18,7 @@ type Props = {
 };
 
 const field =
-  "min-h-12 w-full rounded-xl border-2 border-line bg-background px-4 py-2 outline-none focus:border-brand";
+  "min-h-12 w-full rounded-xl border border-line bg-background px-4 py-2 outline-none focus:border-brand";
 
 export function NewGroupForm({ lang, t, countries, cities, defaults }: Props) {
   const router = useRouter();
@@ -61,7 +62,7 @@ export function NewGroupForm({ lang, t, countries, cities, defaults }: Props) {
     setBusy(false);
   }
 
-  const choice = (value: "group" | "community", title: string, hint: string, icon: string) => (
+  const choice = (value: "group" | "community", title: string, hint: string, icon: IconName) => (
     <label
       className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 ${
         type === value ? "border-brand bg-surface" : "border-line"
@@ -77,7 +78,7 @@ export function NewGroupForm({ lang, t, countries, cities, defaults }: Props) {
       />
       <span className="flex flex-col">
         <span className="text-lg font-semibold">
-          {icon} {title}
+          <Icon name={icon} lead />{title}
         </span>
         <span className="text-sm text-muted">{hint}</span>
       </span>
@@ -87,8 +88,8 @@ export function NewGroupForm({ lang, t, countries, cities, defaults }: Props) {
   return (
     <form onSubmit={create} className="flex flex-col gap-5">
       <fieldset className="flex flex-col gap-3">
-        {choice("group", t.groupType, t.groupTypeHint, "🔒")}
-        {choice("community", t.communityType, t.communityTypeHint, "🌍")}
+        {choice("group", t.groupType, t.groupTypeHint, "lock")}
+        {choice("community", t.communityType, t.communityTypeHint, "community")}
       </fieldset>
 
       <label className="flex flex-col gap-1">

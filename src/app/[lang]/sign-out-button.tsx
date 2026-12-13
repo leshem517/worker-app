@@ -16,7 +16,7 @@ export function SignOutButton({ lang, label }: { lang: string; label: string }) 
     <button
       type="button"
       onClick={signOut}
-      className="rounded-xl border-2 border-line px-5 py-2 font-semibold"
+      className="rounded-xl border border-line px-5 py-2 font-semibold"
     >
       {label}
     </button>

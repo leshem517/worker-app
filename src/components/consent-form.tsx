@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -51,15 +52,15 @@ export function ConsentForm({ lang, t, legal }: Props) {
     >
       <div className="mx-auto flex min-h-full w-full max-w-md flex-col justify-center gap-5 px-5 py-8">
         <h1 id="consent-title" className="text-2xl font-bold">
-          👋 {t.title}
+          <Icon name="hello" lead />{t.title}
         </h1>
         <p>{t.intro}</p>
         <div className="flex flex-col gap-2">
-          <a href={`/${lang}/${legal.terms}`} className="flex min-h-12 items-center gap-3 rounded-xl border-2 border-line px-3 font-semibold text-brand">
-            📄 {t.terms}
+          <a href={`/${lang}/${legal.terms}`} className="flex min-h-12 items-center gap-3 rounded-xl border border-line px-3 font-semibold text-brand">
+            <Icon name="file" lead />{t.terms}
           </a>
-          <a href={`/${lang}/${legal.privacy}`} className="flex min-h-12 items-center gap-3 rounded-xl border-2 border-line px-3 font-semibold text-brand">
-            🔒 {t.privacy}
+          <a href={`/${lang}/${legal.privacy}`} className="flex min-h-12 items-center gap-3 rounded-xl border border-line px-3 font-semibold text-brand">
+            <Icon name="lock" lead />{t.privacy}
           </a>
         </div>
         <label className="flex items-start gap-3">

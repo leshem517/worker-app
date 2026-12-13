@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -35,7 +36,7 @@ export function DeleteAccount({ lang, t }: { lang: string; t: Dictionary["accoun
   }
   return (
     <section className="flex w-full flex-col gap-3 rounded-2xl border-2 border-red-300 p-4 text-start dark:border-red-900">
-      <h2 className="font-bold">🗑️ {t.delete}</h2>
+      <h2 className="font-bold"><Icon name="trash" lead />{t.delete}</h2>
       <p>{t.erased}</p>
       <p>{t.stays}</p>
       <p className="font-semibold">{t.forever}</p>
@@ -63,7 +64,7 @@ export function DeleteAccount({ lang, t }: { lang: string; t: Dictionary["accoun
             setError(null);
           }}
           disabled={busy}
-          className="min-h-12 flex-1 rounded-xl border-2 border-line font-semibold disabled:opacity-50"
+          className="min-h-12 flex-1 rounded-xl border border-line font-semibold disabled:opacity-50"
         >
           {t.cancel}
         </button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -71,9 +72,9 @@ export function InviteContacts({ labels }: { labels: Labels }) {
       <button
         type="button"
         onClick={pick}
-        className="flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-brand bg-background px-5 font-semibold text-brand"
+        className="flex min-h-12 items-center justify-center rounded-2xl bg-brand-soft px-5 font-semibold text-brand"
       >
-        👥 {labels.inviteContacts}
+        <Icon name="users" lead />{labels.inviteContacts}
       </button>
       {contacts && contacts.length > 0 && (
         <div className="flex flex-col gap-2">

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -40,7 +41,7 @@ export function ReportDialog({
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div className="flex w-full max-w-sm flex-col gap-3 rounded-2xl bg-background p-4 text-foreground shadow-xl">
-        <h2 className="text-lg font-semibold">⚑ {title}</h2>
+        <h2 className="text-lg font-semibold"><Icon name="flag" lead />{title}</h2>
         {state === "sent" ? (
           <>
             <p>{t.sent}</p>
@@ -58,7 +59,7 @@ export function ReportDialog({
               rows={3}
               dir="auto"
               placeholder={t.reasonPlaceholder}
-              className="rounded-xl border-2 border-line bg-background p-2 outline-none focus:border-brand"
+              className="rounded-xl border border-line bg-background p-2 outline-none focus:border-brand"
             />
             {state === "error" && (
               <p role="alert" className="text-sm text-red-700 dark:text-red-300">
@@ -74,7 +75,7 @@ export function ReportDialog({
               >
                 {state === "sending" ? "…" : t.send}
               </button>
-              <button type="button" onClick={onClose} className="min-h-12 rounded-2xl border-2 border-line px-4">
+              <button type="button" onClick={onClose} className="min-h-12 rounded-2xl border border-line px-4">
                 {t.cancel}
               </button>
             </div>
@@ -124,7 +125,7 @@ export function SafetyItems({
   return (
     <>
       <button type="button" onClick={() => setReporting(true)} className={`${menuButton} border-line`}>
-        ⚑ {t.reportUser.replace("{name}", name)}
+        <Icon name="flag" lead />{t.reportUser.replace("{name}", name)}
       </button>
       <button
         type="button"
@@ -151,15 +152,15 @@ export function SafetyItems({
   );
 }
 
-// The "⋯" menu in a personal chat's header.
+// The "more" menu in a personal chat's header.
 export function UserMenu(props: { myId: string; userId: string; name: string; blocked: boolean; t: T }) {
   return (
     <details className="relative shrink-0">
       <summary
         aria-label={props.t.options}
-        className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full text-xl text-white hover:bg-white/15"
+        className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full text-xl text-foreground/60 hover:bg-surface"
       >
-        ⋯
+        <Icon name="more" />
       </summary>
       <div className="absolute end-0 z-10 mt-1 flex w-60 flex-col gap-2 rounded-xl border border-line bg-background p-2 text-foreground shadow-lg">
         <SafetyItems {...props} />

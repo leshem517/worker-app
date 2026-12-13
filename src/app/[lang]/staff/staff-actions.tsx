@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -63,7 +64,7 @@ export function ReportActions({
           }
           className={`${button} border-red-300 text-red-700 dark:text-red-300`}
         >
-          🗑️ הסרת ההודעה
+          <Icon name="trash" lead />הסרת ההודעה
         </button>
       )}
       {offenderId &&
@@ -88,11 +89,11 @@ export function ReportActions({
             }
             className={`${button} border-red-300 text-red-700 dark:text-red-300`}
           >
-            🚫 חסימת המשתמש
+            <Icon name="ban" lead />חסימת המשתמש
           </button>
         ))}
       <button type="button" disabled={busy} onClick={() => close("resolved")} className={`${button} border-brand text-brand`}>
-        ✅ טופל
+        <Icon name="checkCircle" lead />טופל
       </button>
       <button type="button" disabled={busy} onClick={() => close("dismissed")} className={`${button} border-line`}>
         לא נדרש טיפול

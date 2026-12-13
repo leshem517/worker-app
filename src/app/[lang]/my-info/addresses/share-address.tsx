@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { useState } from "react";
 
 // Share a place through the phone's share menu (or copy it on a computer).
@@ -30,7 +31,7 @@ export function ShareAddress({
         }
       }}
     >
-      📤 {copied ? labels.copied : labels.share}
+      <Icon name="share" lead />{copied ? labels.copied : labels.share}
     </button>
   );
 }

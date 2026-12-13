@@ -100,7 +100,7 @@ export function ProfileForm({ lang, t, userId, next, initial, countries, cities 
 
   const field = "flex flex-col gap-2";
   const input =
-    "w-full rounded-xl border-2 border-line bg-background px-4 py-3 text-lg outline-none focus:border-brand";
+    "w-full rounded-xl border border-line bg-background px-4 py-3 text-lg outline-none focus:border-brand";
 
   return (
     <form onSubmit={save} className="flex flex-col gap-5">

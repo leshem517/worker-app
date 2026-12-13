@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -41,7 +42,7 @@ export function LeaveButton({ lang, conversationId, userId, labels }: Props) {
       disabled={busy}
       className="min-h-12 w-full rounded-2xl border-2 border-red-600 font-semibold text-red-700 disabled:opacity-50 dark:text-red-400"
     >
-      🚪 {labels.leave}
+      <Icon name="leave" lead />{labels.leave}
     </button>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { DOC_BUCKET } from "@/lib/documents";
@@ -119,7 +120,7 @@ export function ShareDocument({
         }}
         className="min-h-12 rounded-2xl bg-brand font-semibold text-white shadow-soft"
       >
-        📤 {t.share}
+        <Icon name="share" lead />{t.share}
       </button>
       {open && (
         <div
@@ -130,14 +131,14 @@ export function ShareDocument({
         >
           <div className="flex max-h-[80dvh] w-full max-w-md flex-col gap-2 overflow-y-auto rounded-t-3xl bg-background p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold">📤 {t.share}</h2>
+              <h2 className="text-lg font-bold"><Icon name="share" lead />{t.share}</h2>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label={t.close}
                 className="flex size-10 items-center justify-center rounded-full text-lg hover:bg-surface"
               >
-                ✕
+                <Icon name="close" />
               </button>
             </div>
             <button
@@ -146,7 +147,7 @@ export function ShareDocument({
               onClick={shareOut}
               className="flex min-h-14 items-center gap-3 rounded-2xl bg-surface px-4 text-start font-semibold disabled:opacity-50"
             >
-              <span className="text-2xl">📲</span> {t.shareOut}
+              <span className="text-2xl"><Icon name="smartphone" /></span> {t.shareOut}
             </button>
             <button
               type="button"
@@ -154,7 +155,7 @@ export function ShareDocument({
               onClick={loadChats}
               className="flex min-h-14 items-center gap-3 rounded-2xl bg-surface px-4 text-start font-semibold disabled:opacity-50"
             >
-              <span className="text-2xl">💬</span> {t.shareInApp}
+              <span className="text-2xl"><Icon name="chat" /></span> {t.shareInApp}
             </button>
             {chats && (
               <div className="flex flex-col gap-1 pt-1">
@@ -165,7 +166,7 @@ export function ShareDocument({
                     type="button"
                     disabled={busy}
                     onClick={() => sendToChat(c)}
-                    className="min-h-12 rounded-xl border-2 border-line px-3 text-start font-medium disabled:opacity-50"
+                    className="min-h-12 rounded-xl border border-line px-3 text-start font-medium disabled:opacity-50"
                   >
                     <bdi>{c.type === "direct" ? (c.other_name ?? "?") : (c.name ?? "?")}</bdi>
                   </button>

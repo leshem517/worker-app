@@ -1,14 +1,15 @@
+import type { IconName } from "@/components/icon";
 import type { Dictionary } from "@/i18n/dictionaries";
 
 export const ADDR_KINDS = ["home", "work", "doctor", "embassy", "other"] as const;
 export type AddrKind = (typeof ADDR_KINDS)[number];
 
-export const ADDR_ICONS: Record<AddrKind, string> = {
-  home: "🏠",
-  work: "🏢",
-  doctor: "🏥",
-  embassy: "🏛️",
-  other: "📍",
+export const ADDR_ICONS: Record<AddrKind, IconName> = {
+  home: "home",
+  work: "building",
+  doctor: "doctor",
+  embassy: "embassy",
+  other: "pin",
 };
 
 export type AddressRow = {

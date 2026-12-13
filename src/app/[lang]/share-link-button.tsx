@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -43,13 +44,13 @@ export function ShareLinkButton({ lang, labels }: Props) {
   }
 
   return (
-    <div className="flex flex-col items-center gap-2" lang={lang}>
+    <div className="flex flex-col gap-2" lang={lang}>
       <button
         type="button"
         onClick={share}
-        className="rounded-xl bg-brand px-5 py-3 font-semibold text-white"
+        className="flex min-h-12 items-center justify-center rounded-2xl bg-brand px-5 font-semibold text-white"
       >
-        {labels.shareLink}
+        <Icon name="share" lead />{labels.shareLink}
       </button>
       {note && (
         <p role="status" className="text-sm text-muted">

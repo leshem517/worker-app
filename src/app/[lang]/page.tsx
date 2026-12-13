@@ -1,3 +1,4 @@
+import { Icon, type IconName } from "@/components/icon";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -54,21 +55,31 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
   const { data: isStaff } = await supabase.rpc("is_staff");
   const now = new Date();
 
+  // What the last message was: an icon for photos, recordings and so on.
   function preview(c: ChatRow) {
-    const text =
-      c.last_kind === "image" ? `📷 ${t.chats.photo}`
-      : c.last_kind === "voice" ? `🎤 ${t.chats.voice}`
-      : c.last_kind === "location" ? `📍 ${t.chats.location}`
-      : c.last_kind === "contact" ? `👤 ${t.chats.contact}`
-      : c.last_kind === "file" ? `📄 ${c.last_body ?? t.chats.document}`
-      : c.last_body ?? "";
-    return c.last_sender === user!.id && text ? `${t.chats.you}: ${text}` : text;
+    const kinds: Partial<Record<NonNullable<ChatRow["last_kind"]>, [IconName, string]>> = {
+      image: ["camera", t.chats.photo],
+      voice: ["mic", t.chats.voice],
+      location: ["pin", t.chats.location],
+      contact: ["contact", t.chats.contact],
+      file: ["file", c.last_body ?? t.chats.document],
+    };
+    const kind = c.last_kind ? kinds[c.last_kind] : undefined;
+    const text = kind ? kind[1] : c.last_body ?? "";
+    if (!text) return null;
+    return (
+      <>
+        {c.last_sender === user!.id && `${t.chats.you}: `}
+        {kind && <Icon name={kind[0]} lead />}
+        {text}
+      </>
+    );
   }
 
   return (
     <>
       <ChatListLive />
-      <header className="sticky top-0 z-10 flex items-center justify-between bg-background/90 px-5 py-3 backdrop-blur-md">
+      <header className="flex items-center justify-between px-5 pt-4 pb-2">
         <Logo name={t.app.name} />
         <div className="flex items-center gap-2">
           {isStaff === true && (
@@ -78,25 +89,25 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
               title="מסך ניהול"
               className="flex size-10 items-center justify-center rounded-full text-xl hover:bg-surface"
             >
-              🛡️
+              <Icon name="shield" />
             </Link>
           )}
           <Link
             href={`/${lang}/new`}
-            className="flex h-10 items-center rounded-full bg-brand px-4 font-semibold text-white shadow-soft"
+            className="flex h-10 items-center rounded-full bg-background/80 px-4 text-sm font-semibold text-brand shadow-soft"
           >
-            + {t.groups.new}
+            <Icon name="plus" lead />{t.groups.new}
           </Link>
         </div>
       </header>
 
-      <h1 className="px-5 pb-2 text-3xl font-bold">{t.chats.title}</h1>
+      <h1 className="px-5 pt-3 pb-4 text-[2rem] leading-tight font-extrabold tracking-tight">{t.chats.title}</h1>
       {chats.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-12 text-center">
           <p className="text-lg text-muted">{t.chats.empty}</p>
         </div>
       ) : (
-        <ul className="flex flex-col gap-2 px-4 pt-1">
+        <ul className="flex flex-col gap-2.5 px-5">
           {chats.map((c) => {
             const title = c.type === "direct" ? c.other_name ?? t.chats.deletedUser : c.name ?? "?";
             const picture = c.type === "direct" ? c.other_avatar : c.avatar_url;
@@ -104,11 +115,11 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
               <li key={c.id}>
                 <Link
                   href={`/${lang}/chat/${c.id}`}
-                  className={`flex items-center gap-3 rounded-2xl border bg-background px-3 py-3 shadow-soft transition-colors hover:bg-surface ${
-                    c.unread ? "border-brand/40 ring-1 ring-brand/20" : "border-line"
+                  className={`flex items-center gap-3 rounded-[1.75rem] px-3.5 py-3.5 shadow-soft transition-colors ${
+                    c.unread ? "bg-fan" : "bg-background/75"
                   }`}
                 >
-                  <Avatar url={picture} name={title} size={52} />
+                  <Avatar url={picture} name={title} size={54} />
                   <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex items-baseline justify-between gap-2">
                       <bdi className={`truncate ${c.unread ? "font-bold" : "font-semibold"}`}>{title}</bdi>
@@ -120,7 +131,7 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
                       <bdi className={`truncate text-sm ${c.unread ? "text-foreground" : "text-muted"}`}>
                         {preview(c)}
                       </bdi>
-                      {c.unread && <span className="size-3 shrink-0 rounded-full bg-brand shadow-soft" aria-hidden="true" />}
+                      {c.unread && <span className="size-2.5 shrink-0 rounded-full bg-(--brand)" aria-hidden="true" />}
                     </div>
                   </div>
                 </Link>
@@ -130,7 +141,7 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
         </ul>
       )}
 
-      <div className="mx-4 mt-4 flex flex-col gap-3 rounded-2xl bg-brand-soft p-4">
+      <div className="mx-5 mt-6 flex flex-col gap-2.5 rounded-[1.75rem] bg-background/55 p-4">
         <ShareLinkButton
           lang={lang}
           labels={{

@@ -46,7 +46,7 @@ export default async function LanguagePage({
               lang={code}
               dir={getDirection(code)}
               aria-current={code === lang ? "true" : undefined}
-              className="block rounded-2xl border-2 border-line px-5 py-4 text-center text-xl font-semibold transition-colors hover:border-brand aria-[current=true]:border-brand"
+              className="block rounded-2xl border border-line px-5 py-4 text-center text-xl font-semibold transition-colors hover:border-brand aria-[current=true]:border-brand"
             >
               {localeNames[code]}
             </Link>

@@ -87,7 +87,7 @@ export function LoginForm({ lang, t }: Props) {
   }
 
   const inputClass =
-    "w-full rounded-xl border-2 border-line bg-background px-4 py-3 text-lg outline-none focus:border-brand";
+    "w-full rounded-xl border border-line bg-background px-4 py-3 text-lg outline-none focus:border-brand";
   const primaryButton =
     "w-full rounded-xl bg-brand px-4 py-3 text-lg font-semibold text-white disabled:opacity-50";
 
@@ -139,7 +139,7 @@ export function LoginForm({ lang, t }: Props) {
             type="button"
             onClick={signInWithGoogle}
             disabled={busy}
-            className="flex w-full items-center justify-center gap-3 rounded-xl border-2 border-line px-4 py-3 text-lg font-semibold disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-3 rounded-xl border border-line px-4 py-3 text-lg font-semibold disabled:opacity-50"
           >
             <GoogleLogo />
             {t.google}

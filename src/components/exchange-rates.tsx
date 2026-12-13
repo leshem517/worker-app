@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icon";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { getRates } from "@/lib/rates";
@@ -29,7 +30,7 @@ export async function ExchangeRates({ lang, t }: { lang: Locale; t: Dictionary["
 
   return (
     <section className="flex flex-col gap-2 rounded-2xl bg-surface p-4 shadow-soft">
-      <h2 className="font-bold">💱 {t.rates}</h2>
+      <h2 className="font-bold"><Icon name="rates" lead />{t.rates}</h2>
       <ul className="grid grid-cols-1 gap-1.5">
         {rows.map((row) => (
           <li

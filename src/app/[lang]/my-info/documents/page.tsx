@@ -1,3 +1,4 @@
+import { Icon, IconTile } from "@/components/icon";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -25,7 +26,7 @@ export default async function DocumentsPage({ params }: PageProps<"/[lang]/my-in
   const t = await getDictionary(lang);
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col pb-10">
-      <BackHeader lang={lang} href={`/${lang}/my-info`} backLabel={t.docs.back} title={`🛂 ${t.docs.title}`} />
+      <BackHeader lang={lang} href={`/${lang}/my-info`} backLabel={t.docs.back} title={<><Icon name="passport" lead />{t.docs.title}</>} />
       <Suspense fallback={<div className="h-64" />}>
         <DocumentList lang={lang} t={t} />
       </Suspense>
@@ -48,9 +49,9 @@ async function DocumentList({ lang, t }: { lang: Locale; t: Dictionary }) {
 
   return (
     <div className="flex flex-col gap-4 px-5 pt-4">
-      <p className="rounded-2xl bg-brand-soft p-3 text-sm">🔒 {d.privacy}</p>
+      <p className="rounded-2xl bg-brand-soft p-3 text-sm"><Icon name="lock" lead />{d.privacy}</p>
       <DocAlerts lang={lang} t={d} />
-      <p className="text-sm text-muted">🔔 {d.alertsOn.replace("{n}", String(SOON_DAYS))}</p>
+      <p className="text-sm text-muted"><Icon name="bell" lead />{d.alertsOn.replace("{n}", String(SOON_DAYS))}</p>
 
       {docs.length === 0 ? (
         <p className="py-6 text-center text-muted">{d.empty}</p>
@@ -64,9 +65,7 @@ async function DocumentList({ lang, t }: { lang: Locale; t: Dictionary }) {
                   href={`/${lang}/my-info/documents/${doc.id}`}
                   className="flex items-center gap-4 rounded-2xl bg-surface p-4 shadow-soft"
                 >
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-2xl">
-                    {DOC_ICONS[doc.kind]}
-                  </span>
+                  <IconTile name={DOC_ICONS[doc.kind]} />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <bdi className="truncate font-semibold">{docName(doc, d)}</bdi>
                     <span className="text-sm text-muted">
@@ -89,7 +88,7 @@ async function DocumentList({ lang, t }: { lang: Locale; t: Dictionary }) {
         href={`/${lang}/my-info/documents/new`}
         className="flex min-h-12 items-center justify-center rounded-2xl bg-brand font-semibold text-white shadow-soft"
       >
-        ➕ {d.add}
+        <Icon name="plus" lead />{d.add}
       </Link>
     </div>
   );

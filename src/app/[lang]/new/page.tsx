@@ -1,7 +1,8 @@
+import { Icon } from "@/components/icon";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getDirection, isLocale, type Locale } from "@/i18n/config";
+import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUserAndProfile } from "@/lib/profile";
 import { cityOptions, countryOptions } from "@/lib/places";
@@ -16,7 +17,7 @@ export default async function NewGroupPage({ params }: PageProps<"/[lang]/new">)
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-6">
       <Link href={`/${lang}`} className="self-start rounded-full px-2 py-1 text-brand hover:bg-surface">
-        {getDirection(lang) === "rtl" ? "→" : "←"} {t.chats.title}
+        <Icon name="back" /> {t.chats.title}
       </Link>
       <h1 className="text-3xl font-bold">{t.groups.newTitle}</h1>
       <Suspense fallback={<div className="h-96" />}>

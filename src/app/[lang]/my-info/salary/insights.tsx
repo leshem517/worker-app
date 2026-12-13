@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icon";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { change, money, monthName, overview } from "@/lib/payslips";
 
@@ -31,9 +32,9 @@ export function Overview({ data, lang, t }: { data: ReturnType<typeof overview>;
   if (data.count === 0) return null;
   const { last, before } = data;
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border-2 border-line p-4">
+    <section className="flex flex-col gap-3 rounded-2xl border border-line p-4">
       <div>
-        <h2 className="text-lg font-bold">📊 {t.overview}</h2>
+        <h2 className="text-lg font-bold"><Icon name="chart" lead />{t.overview}</h2>
         <p className="text-xs text-muted">{t.overviewHint.replace("{n}", String(data.count))}</p>
       </div>
       <div className="grid grid-cols-3 gap-2 text-center">
@@ -67,7 +68,7 @@ function Funds({ data, t }: { data: ReturnType<typeof overview>; t: Dictionary["
   const hasToDate = data.funds.some((f) => f.toDate > 0);
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-sm font-semibold">🏦 {t.funds}</h3>
+      <h3 className="text-sm font-semibold"><Icon name="bank" lead />{t.funds}</h3>
       <p className="text-xs text-muted">{t.fundsHint}</p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">

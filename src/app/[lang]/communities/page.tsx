@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icon";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -20,7 +21,7 @@ export default async function CommunitiesPage({ params, searchParams }: PageProp
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col pb-4">
       <header className="px-5 pt-6 pb-2">
-        <h1 className="text-3xl font-bold">🌍 {t.nav.communities}</h1>
+        <h1 className="text-3xl font-bold"><Icon name="community" lead />{t.nav.communities}</h1>
       </header>
       <Suspense fallback={<div className="h-96" />}>
         <Search lang={lang} t={t} searchParams={searchParams} />
@@ -41,7 +42,7 @@ type Community = {
 };
 
 const field =
-  "min-h-12 w-full rounded-xl border-2 border-line bg-background px-3 py-2 outline-none focus:border-brand";
+  "min-h-12 w-full rounded-xl border border-line bg-background px-3 py-2 outline-none focus:border-brand";
 
 async function Search({ lang, t, searchParams }: { lang: Locale; t: Dictionary; searchParams: SearchParams }) {
   const { user, profile } = await getCurrentUserAndProfile();
@@ -80,7 +81,7 @@ async function Search({ lang, t, searchParams }: { lang: Locale; t: Dictionary; 
         />
         <div className="flex gap-2">
           <select name="city" defaultValue={city} aria-label={g.city} className={field}>
-            <option value="">📍 {g.city}: {g.any}</option>
+            <option value="">{g.city}: {g.any}</option>
             {cityOptions(lang).map((c) => (
               <option key={c.value} value={c.value}>
                 {c.label}
@@ -88,7 +89,7 @@ async function Search({ lang, t, searchParams }: { lang: Locale; t: Dictionary; 
             ))}
           </select>
           <select name="origin" defaultValue={origin} aria-label={g.origin} className={field}>
-            <option value="">🌐 {g.origin}: {g.any}</option>
+            <option value="">{g.origin}: {g.any}</option>
             {countryOptions(lang).map((c) => (
               <option key={c.value} value={c.value}>
                 {c.label}
@@ -97,27 +98,27 @@ async function Search({ lang, t, searchParams }: { lang: Locale; t: Dictionary; 
           </select>
         </div>
         <button type="submit" className="min-h-12 rounded-2xl bg-brand font-semibold text-white">
-          🔍 {g.searchCommunities}
+          <Icon name="search" lead />{g.searchCommunities}
         </button>
       </form>
 
       {results.length === 0 ? (
         <p className="px-4 py-12 text-center text-muted">{g.noResults}</p>
       ) : (
-        <ul className="mt-2 flex flex-col px-3">
+        <ul className="mt-4 flex flex-col gap-2.5 px-5">
           {results.map((c) => {
             const name = c.name ?? "?";
             const tags = [
-              c.city ? `📍 ${cityName(c.city, lang)}` : null,
-              c.origin_tag ? `🌐 ${countryName(c.origin_tag, lang)}` : null,
-              g.membersCount.replace("{n}", String(c.member_count)),
+              c.city ? <span key="city"><Icon name="pin" lead />{cityName(c.city, lang)}</span> : null,
+              c.origin_tag ? <span key="origin"><Icon name="languages" lead />{countryName(c.origin_tag, lang)}</span> : null,
+              <span key="count"><Icon name="users" lead />{g.membersCount.replace("{n}", String(c.member_count))}</span>,
             ].filter(Boolean);
             return (
-              <li key={c.id} className="flex items-start gap-3 rounded-2xl px-3 py-3 hover:bg-surface">
+              <li key={c.id} className="flex items-start gap-3 rounded-3xl bg-surface p-3.5 shadow-soft">
                 <Avatar url={c.avatar_url} name={name} size={48} />
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <bdi className="truncate font-semibold">{name}</bdi>
-                  <p className="text-xs text-muted">{tags.join(" · ")}</p>
+                  <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted">{tags}</p>
                   {c.description && (
                     <p dir="auto" className="line-clamp-2 text-sm">{c.description}</p>
                   )}

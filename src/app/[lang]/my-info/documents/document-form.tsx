@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon, IconTile } from "@/components/icon";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -17,7 +18,7 @@ type Photo = { path: string; pdf: boolean; name?: string; preview?: string; fres
 const isPdfPath = (path: string) => path.toLowerCase().endsWith(".pdf");
 
 const field =
-  "min-h-12 w-full rounded-xl border-2 border-line bg-background px-3 py-2 outline-none focus:border-brand";
+  "min-h-12 w-full rounded-xl border border-line bg-background px-3 py-2 outline-none focus:border-brand";
 
 // Add a new document, or change an existing one.
 export function DocumentForm({
@@ -197,7 +198,7 @@ export function DocumentForm({
               <div key={p.path} className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-surface">
                 {p.pdf && (
                   <span className="flex size-full flex-col items-center justify-center gap-2 p-3 text-center">
-                    <span className="text-5xl">📄</span>
+                    <span className="text-5xl"><Icon name="file" /></span>
                     <span dir="auto" className="line-clamp-2 text-xs break-all text-muted">{p.fresh ? p.name : "PDF"}</span>
                   </span>
                 )}
@@ -217,7 +218,7 @@ export function DocumentForm({
                   aria-label={t.removePhoto}
                   className="absolute end-2 top-2 flex size-9 items-center justify-center rounded-full bg-black/60 text-white"
                 >
-                  ✕
+                  <Icon name="close" />
                 </button>
               </div>
             );
@@ -229,7 +230,7 @@ export function DocumentForm({
               disabled={busy}
               className="flex aspect-[3/4] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-brand text-brand"
             >
-              <span className="text-3xl">📷 📄</span>
+              <span className="text-3xl"><Icon name="camera" lead /><Icon name="file" /></span>
               <span className="text-sm font-semibold">{t.addPhoto}</span>
             </button>
           )}
@@ -254,7 +255,7 @@ export function DocumentForm({
             reading === "failed" ? "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200" : "bg-brand-soft"
           }`}
         >
-          {reading === "reading" ? `⏳ ${t.reading}` : reading === "done" ? `✨ ${t.readDone}` : t.readFailed}
+          {reading === "reading" ? <><Icon name="loading" lead />{t.reading}</> : reading === "done" ? <><Icon name="sparkles" lead />{t.readDone}</> : t.readFailed}
         </p>
       )}
 
@@ -279,7 +280,7 @@ export function DocumentForm({
                 }}
                 className="sr-only"
               />
-              <span className="text-xl">{DOC_ICONS[k]}</span>
+              <IconTile name={DOC_ICONS[k]} className="size-9 text-base" />
               <span className="text-sm font-medium">{t[`k_${k}`]}</span>
             </label>
           ))}
@@ -366,7 +367,7 @@ export function DeleteDocument({ lang, doc, t }: { lang: string; doc: DocumentRo
         }}
         className="min-h-12 rounded-2xl border-2 border-red-300 font-semibold text-red-700 disabled:opacity-50 dark:text-red-300"
       >
-        🗑️ {t.delete}
+        <Icon name="trash" lead />{t.delete}
       </button>
       {error && (
         <p role="alert" className="text-sm text-red-700 dark:text-red-300">

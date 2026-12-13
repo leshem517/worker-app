@@ -1,3 +1,4 @@
+import type { IconName } from "@/components/icon";
 import type { Dictionary } from "@/i18n/dictionaries";
 
 export const DOC_BUCKET = "documents";
@@ -5,13 +6,13 @@ export const DOC_BUCKET = "documents";
 export const DOC_KINDS = ["passport", "visa", "work_permit", "insurance", "id_card", "other"] as const;
 export type DocKind = (typeof DOC_KINDS)[number];
 
-export const DOC_ICONS: Record<DocKind, string> = {
-  passport: "🛂",
-  visa: "📄",
-  work_permit: "💼",
-  insurance: "🏥",
-  id_card: "🪪",
-  other: "📎",
+export const DOC_ICONS: Record<DocKind, IconName> = {
+  passport: "passport",
+  visa: "file",
+  work_permit: "work",
+  insurance: "doctor",
+  id_card: "idCard",
+  other: "paperclip",
 };
 
 export type DocumentRow = {

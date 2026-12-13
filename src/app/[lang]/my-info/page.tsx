@@ -1,3 +1,4 @@
+import { Icon, IconTile, type IconName } from "@/components/icon";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,34 +20,34 @@ export default async function MyInfoPage({ params }: PageProps<"/[lang]/my-info"
   return (
     <>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-5 pt-6 pb-4">
-        <div className="rounded-3xl bg-brand p-5 text-white shadow-soft">
-          <h1 className="text-2xl font-bold">📁 {m.title}</h1>
-          <p className="mt-1 text-white/90">{m.intro}</p>
+        <div className="bg-fan rounded-[2rem] p-6 shadow-soft">
+          <h1 className="text-2xl font-bold"><Icon name="myInfo" lead />{m.title}</h1>
+          <p className="mt-1 text-foreground/70">{m.intro}</p>
         </div>
         <Suspense fallback={null}>
           <MyAlerts lang={lang} t={t} />
         </Suspense>
         <ul className="flex flex-col gap-3">
           <li>
-            <Suspense fallback={<Card icon="🛂" title={m.documents} hint={m.documentsHint} href={`/${lang}/my-info/documents`} />}>
+            <Suspense fallback={<Card icon="passport" title={m.documents} hint={m.documentsHint} href={`/${lang}/my-info/documents`} />}>
               <DocumentsCard lang={lang} t={t} />
             </Suspense>
           </li>
           <li>
-            <Card icon="🏠" title={m.addresses} hint={m.addressesHint} href={`/${lang}/my-info/addresses`} />
+            <Card icon="home" title={m.addresses} hint={m.addressesHint} href={`/${lang}/my-info/addresses`} />
           </li>
           <li>
-            <Card icon="📍" title={m.nearby} hint={m.nearbyHint} href={`/${lang}/my-info/nearby`} />
+            <Card icon="pin" title={m.nearby} hint={m.nearbyHint} href={`/${lang}/my-info/nearby`} />
           </li>
           <li>
-            <Card icon="💰" title={m.salary} hint={m.salaryHint} href={`/${lang}/my-info/salary`} />
+            <Card icon="money" title={m.salary} hint={m.salaryHint} href={`/${lang}/my-info/salary`} />
           </li>
           <li>
-            <Card icon="🚌" title={m.ravKav} hint={m.ravKavHint} href={`/${lang}/my-info/rav-kav`} />
+            <Card icon="bus" title={m.ravKav} hint={m.ravKavHint} href={`/${lang}/my-info/rav-kav`} />
           </li>
           <li>
             <Card
-              icon="💸"
+              icon="compare"
               title={m.compare}
               hint={m.compareHint}
               href={`/${lang}/my-info/compare`}
@@ -73,7 +74,7 @@ async function DocumentsCard({ lang, t }: { lang: Locale; t: Dictionary }) {
   const m = t.myInfo;
   const href = `/${lang}/my-info/documents`;
   const { user } = await getCurrentUserAndProfile();
-  if (!user) return <Card icon="🛂" title={m.documents} hint={m.documentsHint} href={href} />;
+  if (!user) return <Card icon="passport" title={m.documents} hint={m.documentsHint} href={href} />;
 
   const supabase = await createClient();
   const { data } = await supabase.from("documents").select("expires_on");
@@ -93,9 +94,9 @@ async function DocumentsCard({ lang, t }: { lang: Locale; t: Dictionary }) {
           : undefined;
   return (
     <Card
-      icon="🛂"
+      icon="passport"
       title={m.documents}
-      hint={`${m.documentsHint} · 🔔 ${m.alerts}`}
+      hint={`${m.documentsHint} · ${m.alerts}`}
       href={href}
       badge={badge}
     />
@@ -109,7 +110,7 @@ function Card({
   href,
   badge,
 }: {
-  icon: string;
+  icon: IconName;
   title: string;
   hint: string;
   href?: string;
@@ -117,7 +118,7 @@ function Card({
 }) {
   const body = (
     <>
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-2xl">{icon}</span>
+      <IconTile name={icon} />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="font-semibold">{title}</span>
         <span className="text-sm text-muted">{hint}</span>
@@ -131,12 +132,12 @@ function Card({
           {badge.text}
         </span>
       )}
-      {href && <span className="inline-block text-xl text-muted rtl:rotate-180">›</span>}
+      {href && <Icon name="next" className="text-muted/60" />}
     </>
   );
-  const cls = "flex items-center gap-4 rounded-2xl bg-surface p-4 shadow-soft";
+  const cls = "flex items-center gap-4 rounded-3xl bg-surface p-4 shadow-soft";
   return href ? (
-    <Link href={href} className={`${cls} ring-2 ring-brand/30`}>
+    <Link href={href} className={cls}>
       {body}
     </Link>
   ) : (

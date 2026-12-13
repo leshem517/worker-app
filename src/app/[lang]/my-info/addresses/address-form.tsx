@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon, IconTile } from "@/components/icon";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -8,7 +9,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { addressFromPoint } from "./actions";
 
 const field =
-  "min-h-12 w-full rounded-xl border-2 border-line bg-background px-3 py-2 outline-none focus:border-brand";
+  "min-h-12 w-full rounded-xl border border-line bg-background px-3 py-2 outline-none focus:border-brand";
 
 // Add a new address, or change (or delete) an existing one.
 export function AddressForm({ lang, t, initial }: { lang: string; t: Dictionary["addr"]; initial?: AddressRow }) {
@@ -129,7 +130,7 @@ export function AddressForm({ lang, t, initial }: { lang: string; t: Dictionary[
               }`}
             >
               <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="sr-only" />
-              <span className="text-xl">{ADDR_ICONS[k]}</span>
+              <IconTile name={ADDR_ICONS[k]} className="size-9 text-base" />
               <span className="text-sm font-medium">{t[`k_${k}`]}</span>
             </label>
           ))}
@@ -158,7 +159,7 @@ export function AddressForm({ lang, t, initial }: { lang: string; t: Dictionary[
           <div className="flex items-center justify-between gap-2 rounded-xl bg-brand-soft px-3 py-2 text-sm">
             <span>{t.locationSaved}</span>
             <button type="button" onClick={() => setPoint(null)} className="font-semibold text-brand">
-              ✕ {t.removeLocation}
+              <Icon name="close" lead />{t.removeLocation}
             </button>
           </div>
         ) : (
@@ -168,7 +169,7 @@ export function AddressForm({ lang, t, initial }: { lang: string; t: Dictionary[
             disabled={locating}
             className="min-h-12 rounded-xl border-2 border-dashed border-brand font-semibold text-brand disabled:opacity-50"
           >
-            {locating ? t.locating : `📍 ${t.useLocation}`}
+            {locating ? t.locating : <><Icon name="pin" lead />{t.useLocation}</>}
           </button>
         )}
       </div>
@@ -209,7 +210,7 @@ export function AddressForm({ lang, t, initial }: { lang: string; t: Dictionary[
           disabled={busy}
           className="min-h-12 rounded-2xl border-2 border-red-300 font-semibold text-red-700 disabled:opacity-50 dark:text-red-300"
         >
-          🗑️ {t.delete}
+          <Icon name="trash" lead />{t.delete}
         </button>
       )}
     </form>

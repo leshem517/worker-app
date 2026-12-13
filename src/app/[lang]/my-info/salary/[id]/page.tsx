@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icon";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -38,7 +39,7 @@ const TYPE_STYLE = {
   info: "text-muted",
 } as const;
 
-const CHECK_ICON = { ok: "✅", warning: "⚠️", info: "ℹ️" } as const;
+const CHECK_ICON = { ok: "checkCircle", warning: "warning", info: "info" } as const;
 
 async function PayslipView({ lang, id, t: all }: { lang: Locale; id: string; t: Dictionary }) {
   const t = all.pay;
@@ -62,7 +63,7 @@ async function PayslipView({ lang, id, t: all }: { lang: Locale; id: string; t: 
 
   return (
     <>
-      <BackHeader lang={lang} href={`/${lang}/my-info/salary`} backLabel={t.back} title={`💰 ${title}`} />
+      <BackHeader lang={lang} href={`/${lang}/my-info/salary`} backLabel={t.back} title={<><Icon name="money" lead />{title}</>} />
       <div className="flex flex-col gap-5 px-5 py-4">
         <DocPhotos paths={slip.files} closeLabel={all.docs.close} openFileLabel={all.docs.openFile} pageLabel={all.docs.pageOf} />
         {!a ? (
@@ -99,13 +100,13 @@ async function PayslipView({ lang, id, t: all }: { lang: Locale; id: string; t: 
                 )}
 
                 <section className="flex flex-col gap-2 rounded-2xl bg-brand-soft p-4">
-                  <h2 className="font-bold">💬 {t.summary}</h2>
+                  <h2 className="font-bold"><Icon name="chat" lead />{t.summary}</h2>
                   <p dir="auto">{a.summary}</p>
                 </section>
 
                 {a.changes?.length > 0 && (
                   <section className="flex flex-col gap-2">
-                    <h2 className="text-lg font-bold">🔄 {t.changes}</h2>
+                    <h2 className="text-lg font-bold"><Icon name="refresh" lead />{t.changes}</h2>
                     <ul className="flex flex-col gap-2">
                       {a.changes.map((c, i) => (
                         <li key={i} className="rounded-xl bg-surface p-3 text-sm" dir="auto">
@@ -118,7 +119,7 @@ async function PayslipView({ lang, id, t: all }: { lang: Locale; id: string; t: 
 
                 {a.contributions?.length > 0 && (
                   <section className="flex flex-col gap-2">
-                    <h2 className="text-lg font-bold">🏦 {t.funds}</h2>
+                    <h2 className="text-lg font-bold"><Icon name="bank" lead />{t.funds}</h2>
                     <table className="w-full text-sm">
                       <thead className="text-xs text-muted">
                         <tr>
@@ -144,7 +145,7 @@ async function PayslipView({ lang, id, t: all }: { lang: Locale; id: string; t: 
 
                 {a.checks.length > 0 && (
                   <section className="flex flex-col gap-2">
-                    <h2 className="text-lg font-bold">🔍 {t.checks}</h2>
+                    <h2 className="text-lg font-bold"><Icon name="search" lead />{t.checks}</h2>
                     <ul className="flex flex-col gap-2">
                       {a.checks.map((c, i) => (
                         <li
@@ -155,7 +156,7 @@ async function PayslipView({ lang, id, t: all }: { lang: Locale; id: string; t: 
                               : "bg-surface"
                           }`}
                         >
-                          <span>{CHECK_ICON[c.level]}</span>
+                          <Icon name={CHECK_ICON[c.level]} className="mt-0.5" />
                           <span dir="auto">{c.text}</span>
                         </li>
                       ))}
@@ -164,7 +165,7 @@ async function PayslipView({ lang, id, t: all }: { lang: Locale; id: string; t: 
                 )}
 
                 <section className="flex flex-col gap-2">
-                  <h2 className="text-lg font-bold">📋 {t.lines}</h2>
+                  <h2 className="text-lg font-bold"><Icon name="list" lead />{t.lines}</h2>
                   <ul className="flex flex-col gap-2">
                     {a.lines.map((l, i) => (
                       <li key={i} className="flex flex-col gap-1 rounded-xl bg-surface p-3">
@@ -186,8 +187,8 @@ async function PayslipView({ lang, id, t: all }: { lang: Locale; id: string; t: 
                 </section>
 
                 {a.questions.length > 0 && (
-                  <section className="flex flex-col gap-2 rounded-2xl border-2 border-line p-4">
-                    <h2 className="font-bold">🙋 {t.questions}</h2>
+                  <section className="flex flex-col gap-2 rounded-2xl border border-line p-4">
+                    <h2 className="font-bold"><Icon name="question" lead />{t.questions}</h2>
                     <ul className="flex list-disc flex-col gap-1 ps-5">
                       {a.questions.map((q, i) => (
                         <li key={i} dir="auto">{q}</li>
@@ -201,7 +202,7 @@ async function PayslipView({ lang, id, t: all }: { lang: Locale; id: string; t: 
         )}
 
         <p className="text-xs text-muted">
-          ℹ️ {t.disclaimer}{" "}
+          <Icon name="info" lead />{t.disclaimer}{" "}
           <a href={KAV_LAOVED} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand underline">
             {t.kavLaoved}
           </a>

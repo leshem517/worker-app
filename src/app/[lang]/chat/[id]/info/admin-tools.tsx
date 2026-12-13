@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -32,7 +33,7 @@ function useAction(errorText: string) {
 const small =
   "min-h-10 rounded-xl border-2 px-3 text-sm font-semibold disabled:opacity-50";
 
-// The "⋯" menu next to a member: report or block them, and for admins also
+// The "more" menu next to a member: report or block them, and for admins also
 // make or unmake admin and remove from the group.
 export function MemberActions({
   conversationId,
@@ -74,7 +75,7 @@ export function MemberActions({
         aria-label={safety.options}
         className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full text-xl hover:bg-surface"
       >
-        ⋯
+        <Icon name="more" />
       </summary>
       <div className="absolute end-0 z-10 mt-1 flex w-60 flex-col gap-2 rounded-xl border border-line bg-background p-2 shadow-lg">
         {canManage && (role === "member" ? (
@@ -175,7 +176,7 @@ export function AddMembers({
   if (!open) {
     return (
       <button type="button" onClick={load} className="min-h-12 w-full rounded-2xl border-2 border-brand font-semibold text-brand">
-        ➕ {labels.addMembers}
+        <Icon name="plus" lead />{labels.addMembers}
       </button>
     );
   }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { DOC_BUCKET } from "@/lib/documents";
@@ -64,7 +65,7 @@ function PdfPages({ url, pageLabel }: { url: string; pageLabel: string }) {
   return (
     <>
       <div ref={box} className="flex flex-col gap-3" />
-      {failed && <span className="text-center text-5xl">📄</span>}
+      {failed && <span className="text-center text-5xl"><Icon name="file" /></span>}
     </>
   );
 }
@@ -108,7 +109,7 @@ export function DocPhotos({
                 rel="noopener noreferrer"
                 className="self-center rounded-full border-2 border-brand px-4 py-1.5 text-sm font-semibold text-brand"
               >
-                📄 {openFileLabel}
+                <Icon name="file" lead />{openFileLabel}
               </a>
             </div>
           ) : (
@@ -132,7 +133,7 @@ export function DocPhotos({
               onClick={() => setOpen(null)}
               className="rounded-full bg-white/15 px-4 py-2 font-semibold text-white"
             >
-              ✕ {closeLabel}
+              <Icon name="close" lead />{closeLabel}
             </button>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element -- private, short-lived link */}

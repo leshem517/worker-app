@@ -6,32 +6,46 @@
   text-start) instead of left/right so layouts flip automatically.
   Tailwind's rtl: and ltr: variants are available for special cases.
 
-  Look: modern violet. All colors live here, so the whole app changes together.
+  Look: soft lilac that fans out into sky and rose. All colors live here, so the whole app changes together.
 */
 
 :root {
-  --background: #ffffff;
-  --foreground: #1a1530;
-  --surface: #f6f4fc;
-  --muted: #625c78;
-  --line: #e6e1f3;
-  --brand: #6d28d9;
-  --brand-2: #4f46e5;
-  --brand-soft: #ede9fe;
+  --background: #fcfbff;
+  --foreground: #2d2945;
+  --surface: rgb(255 255 255 / 0.72);
+  --muted: #6f6a87;
+  --line: #e9e5f6;
+  --brand: #6f5fd6;
+  --brand-2: #5270cc;
+  --brand-soft: #efecff;
   --bubble-other: #ffffff;
+  --on-brand: #4437a3;
+  --button-1: #d8cfff;
+  --button-2: #c7daff;
+  --fan-1: #ffe9f3;
+  --fan-2: #ece6ff;
+  --fan-3: #dfe7ff;
+  --fan-4: #ddf3fb;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #110d1c;
-    --foreground: #eeeaf8;
-    --surface: #1a1528;
-    --muted: #a9a2c2;
-    --line: #2e2745;
-    --brand: #8b5cf6;
-    --brand-2: #6366f1;
-    --brand-soft: #2a2048;
-    --bubble-other: #231d36;
+    --background: #171428;
+    --foreground: #eceaf8;
+    --surface: rgb(255 255 255 / 0.06);
+    --muted: #a8a3c0;
+    --line: #322d4c;
+    --brand: #a99cff;
+    --brand-2: #8fb0ff;
+    --brand-soft: #2b2650;
+    --bubble-other: #26223d;
+    --on-brand: #efebff;
+    --button-1: #4b3f8c;
+    --button-2: #3a5290;
+    --fan-1: #40294a;
+    --fan-2: #352d5c;
+    --fan-3: #2a355f;
+    --fan-4: #213d55;
   }
 }
 
@@ -54,11 +68,23 @@
   background-image: linear-gradient(135deg, var(--brand), var(--brand-2));
 }
 
-/* Soft, layered shadow for cards and bubbles. */
+/* Very soft shadow for cards. */
 @utility shadow-soft {
   box-shadow:
-    0 1px 2px rgb(40 20 90 / 0.06),
-    0 4px 14px rgb(40 20 90 / 0.07);
+    0 1px 2px rgb(90 75 170 / 0.04),
+    0 8px 24px rgb(90 75 170 / 0.08);
+}
+@utility shadow-bubble {
+  box-shadow: 0 2px 10px rgb(90 75 170 / 0.06);
+}
+
+/* A pale fan of colors: rose, lilac, periwinkle, sky. */
+@utility bg-fan {
+  background-image: linear-gradient(120deg, var(--fan-1), var(--fan-2) 35%, var(--fan-3) 70%, var(--fan-4));
+}
+/* My own messages: the same family, one shade calmer. */
+@utility bubble-mine {
+  background-image: linear-gradient(135deg, var(--fan-2), var(--fan-3));
 }
 
 /* Phones: everything (text, buttons, spacing) a little smaller. */
@@ -71,15 +97,30 @@ html {
   }
 }
 
-body {
+html {
   background: var(--background);
+}
+/* The whole screen sits on one quiet wash of color, so nothing has a hard edge. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(90% 42% at 100% 0%, var(--fan-2), transparent 75%),
+    radial-gradient(80% 36% at 0% 4%, var(--fan-1), transparent 75%),
+    radial-gradient(110% 45% at 50% 100%, var(--fan-3), transparent 80%);
+}
+body {
   color: var(--foreground);
   font-family: var(--font-sans);
 }
 
-/* Solid brand buttons get the gradient everywhere, automatically. */
+/* Main buttons: a light gradient with deep violet letters. */
 .bg-brand {
-  background-image: linear-gradient(135deg, var(--brand), var(--brand-2));
+  color: var(--on-brand);
+  background-color: var(--button-1);
+  background-image: linear-gradient(120deg, var(--button-1), var(--button-2));
 }
 
 button,
@@ -97,11 +138,10 @@ a:active {
   transform: scale(0.97);
 }
 
-/* The chat background: soft violet tint with a faint dot pattern. */
-.chat-wallpaper {
-  background-color: var(--color-surface);
-  background-image: radial-gradient(color-mix(in oklab, var(--color-brand) 9%, transparent) 1px, transparent 1px);
-  background-size: 18px 18px;
+/* Messages fade out softly under the header and above the typing bar. */
+.chat-scroll {
+  scrollbar-width: none;
+  mask-image: linear-gradient(to bottom, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
 }
 
 /* Room under the chat's typing bar; less while the keyboard is open. */

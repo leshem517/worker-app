@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icon";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -55,7 +56,7 @@ export function ExplainNow({
         onClick={run}
         className="min-h-12 rounded-xl bg-brand font-semibold text-white shadow-soft"
       >
-        {state === "failed" ? t.tryAgain : `✨ ${t.inMyLang}`}
+        {state === "failed" ? t.tryAgain : <><Icon name="sparkles" lead />{t.inMyLang}</>}
       </button>
     </div>
   );
@@ -85,7 +86,7 @@ export function DeletePayslip({ id, files, lang, t }: { id: string; files: strin
       }}
       className="min-h-12 rounded-2xl border-2 border-red-300 font-semibold text-red-700 disabled:opacity-50 dark:text-red-300"
     >
-      🗑️ {t.delete}
+      <Icon name="trash" lead />{t.delete}
     </button>
   );
 }

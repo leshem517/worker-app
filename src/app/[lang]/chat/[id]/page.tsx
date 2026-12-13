@@ -138,7 +138,7 @@ async function ChatLoader({
           <Link
             href={`/${lang}`}
             aria-label={t.back}
-            className="flex size-10 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/15"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full text-foreground/70 hover:bg-surface"
           >
             {/* Points "back" in both directions of reading. */}
             <svg viewBox="0 0 24 24" className="size-6 rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -153,7 +153,7 @@ async function ChatLoader({
         subtitle={
           conversation.type === "direct"
             ? null
-            : `${conversation.type === "community" ? "🌍" : "🔒"} ${groupsT.membersCount.replace("{n}", String(memberIds.length))}`
+            : `${conversation.type === "community" ? "community" : "lock"} ${groupsT.membersCount.replace("{n}", String(memberIds.length))}`
         }
         menu={
           other ? <UserMenu myId={user.id} userId={other} name={title} blocked={blocked} t={safetyT} /> : null

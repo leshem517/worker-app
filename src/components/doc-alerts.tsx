@@ -1,3 +1,4 @@
+import { Icon, IconTile } from "@/components/icon";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { ALERTS_COOKIE, ClosableAlert } from "./doc-alerts-close";
@@ -33,7 +34,7 @@ export async function DocAlerts({ lang, t }: { lang: Locale; t: Dictionary["docs
       }`}
     >
       <div className="pe-8">
-        <h2 className="font-bold">🔔 {t.alertTitle}</h2>
+        <h2 className="font-bold"><Icon name="bell" lead />{t.alertTitle}</h2>
         <p className="text-sm text-muted">{t.alertHint}</p>
       </div>
       <ul className="flex flex-col gap-1.5">
@@ -45,7 +46,7 @@ export async function DocAlerts({ lang, t }: { lang: Locale; t: Dictionary["docs
                 href={`/${lang}/my-info/documents/${d.id}`}
                 className="flex items-center gap-3 rounded-xl bg-background px-3 py-2"
               >
-                <span className="text-xl">{DOC_ICONS[d.kind]}</span>
+                <IconTile name={DOC_ICONS[d.kind]} className="size-9 text-base" />
                 <bdi className="min-w-0 flex-1 truncate font-semibold">{docName(d, t)}</bdi>
                 {status && (
                   <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${TONE_CLASSES[status.tone]}`}>
