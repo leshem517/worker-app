@@ -98,7 +98,7 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
       ) : (
         <ul className="flex flex-col gap-2 px-4 pt-1">
           {chats.map((c) => {
-            const title = c.type === "direct" ? c.other_name ?? "?" : c.name ?? "?";
+            const title = c.type === "direct" ? c.other_name ?? t.chats.deletedUser : c.name ?? "?";
             const picture = c.type === "direct" ? c.other_avatar : c.avatar_url;
             return (
               <li key={c.id}>

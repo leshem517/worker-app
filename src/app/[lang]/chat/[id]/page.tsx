@@ -110,7 +110,7 @@ async function ChatLoader({
     conversation.type === "direct" ? memberIds.find((m) => m !== user.id) : undefined;
   const title =
     conversation.type === "direct"
-      ? (other && people[other]?.name) || "?"
+      ? (other ? people[other]?.name || "?" : t.deletedUser)
       : conversation.name ?? "?";
   // Did I block the other person in this personal chat?
   let blocked = false;

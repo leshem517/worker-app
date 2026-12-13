@@ -419,7 +419,7 @@ export function ChatRoom({
               >
                 {showName && (
                   <bdi className="block text-xs font-semibold text-brand">
-                    {(m.sender_id && people[m.sender_id]?.name) || "?"}
+                    {m.sender_id ? people[m.sender_id]?.name || "?" : t.deletedUser}
                   </bdi>
                 )}
                 {m.deleted_at && (

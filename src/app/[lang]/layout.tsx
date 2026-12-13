@@ -11,6 +11,7 @@ import {
 import { getDirection, isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { BottomNav } from "@/components/bottom-nav";
+import { ConsentGate } from "@/components/consent-gate";
 import "../globals.css";
 
 // One font per script. The browser picks the right one for each letter.
@@ -83,6 +84,9 @@ export default async function RootLayout({
         {children}
         <Suspense fallback={null}>
           <BottomNav lang={lang} labels={t.nav} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <ConsentGate lang={lang} t={t.consent} />
         </Suspense>
       </body>
     </html>

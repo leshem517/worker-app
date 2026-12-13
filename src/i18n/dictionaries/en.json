@@ -108,7 +108,8 @@
     "waze": "Waze",
     "maps": "Maps",
     "call": "Call",
-    "myLocation": "My location"
+    "myLocation": "My location",
+    "deletedUser": "Deleted account"
   },
   "home": {
     "welcome": "Welcome",
@@ -426,5 +427,28 @@
     "call": "Call 104, information line",
     "android": "Alerts app for Android",
     "iphone": "Alerts app for iPhone"
+  },
+  "account": {
+    "delete": "Delete my account",
+    "erased": "Your profile, documents, addresses and pay slips will be erased.",
+    "stays": "Messages you sent stay in other people's chats, without your name.",
+    "forever": "This cannot be undone. Save anything you need first.",
+    "sure": "I understand, delete everything",
+    "confirm": "Delete forever",
+    "deleting": "Deleting…",
+    "cancel": "Cancel",
+    "error": "The account was not deleted. Please try again.",
+    "banned": "This account is blocked, so it can't be deleted here. Please contact the app's team."
+  },
+  "consent": {
+    "title": "Before you start",
+    "intro": "Please read how the app works and how we protect your information.",
+    "terms": "Terms of use",
+    "privacy": "Privacy policy",
+    "adult": "I am 18 or older",
+    "agree": "I have read and accept the terms of use and the privacy policy",
+    "continue": "Continue",
+    "language": "Change language",
+    "error": "Something went wrong. Please try again."
   }
 }

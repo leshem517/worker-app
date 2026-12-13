@@ -7,6 +7,7 @@ import { getCurrentUserAndProfile } from "@/lib/profile";
 import { cities, cityName, countryName, originCountries } from "@/lib/places";
 import { safeNextPath } from "@/lib/format";
 import { ProfileForm } from "./profile-form";
+import { DeleteAccount } from "./delete-account";
 import { SignOutButton } from "../sign-out-button";
 
 // Create or edit your profile. New users land here right after signing in.
@@ -88,6 +89,7 @@ async function ProfileLoader({
           {t.home.changeLanguage}
         </Link>
         <SignOutButton lang={lang} label={t.home.signOut} />
+        <DeleteAccount lang={lang} t={t.account} />
       </div>
     </>
   );
