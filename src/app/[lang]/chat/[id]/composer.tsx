@@ -295,7 +295,7 @@ export function Composer({ lang, t, conversationId, onSent, onTranscribed }: Pro
     ? `${Math.floor(recordingSeconds / 60)}:${String(recordingSeconds % 60).padStart(2, "0")}`
     : "";
   const bar =
-    "mx-4 mt-2 mb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))] flex min-w-0 items-end gap-1 rounded-[1.6rem] border border-line bg-background p-1 shadow-soft";
+    "mx-5 mt-2.5 mb-(--chat-bottom) flex min-w-0 shrink-0 items-end gap-1 rounded-[1.6rem] border border-line bg-background p-1 shadow-soft";
   const options = [
     { emoji: "🖼️", label: t.gallery, tone: "bg-violet-100 dark:bg-violet-950", run: () => galleryInput.current?.click() },
     { emoji: "📷", label: t.camera, tone: "bg-pink-100 dark:bg-pink-950", run: () => cameraInput.current?.click() },
@@ -379,7 +379,7 @@ export function Composer({ lang, t, conversationId, onSent, onTranscribed }: Pro
       )}
 
       {status && (
-        <p role="status" className="mx-4 mt-2 text-center text-sm text-muted">
+        <p role="status" className="mx-5 mt-2 text-center text-sm text-muted">
           {status}
         </p>
       )}
@@ -439,6 +439,8 @@ export function Composer({ lang, t, conversationId, onSent, onTranscribed }: Pro
           {draft.trim() ? (
             <button
               type="submit"
+              // Keeps the keyboard open after sending.
+              onMouseDown={(e) => e.preventDefault()}
               disabled={busy}
               aria-label={t.send}
               title={t.send}
@@ -461,7 +463,7 @@ export function Composer({ lang, t, conversationId, onSent, onTranscribed }: Pro
         </form>
       )}
       {error && (
-        <p role="alert" className="mx-4 mb-2 rounded-xl bg-red-50 px-4 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">
+        <p role="alert" className="mx-5 mb-3 shrink-0 rounded-xl bg-red-50 px-4 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">
           {error}
         </p>
       )}

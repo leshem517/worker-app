@@ -154,14 +154,14 @@ export function SafetyItems({
 // The "⋯" menu in a personal chat's header.
 export function UserMenu(props: { myId: string; userId: string; name: string; blocked: boolean; t: T }) {
   return (
-    <details className="relative ms-auto">
+    <details className="relative shrink-0">
       <summary
         aria-label={props.t.options}
-        className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full text-xl hover:bg-surface"
+        className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full text-xl text-white hover:bg-white/15"
       >
         ⋯
       </summary>
-      <div className="absolute end-0 z-10 mt-1 flex w-60 flex-col gap-2 rounded-xl border border-line bg-background p-2 shadow-lg">
+      <div className="absolute end-0 z-10 mt-1 flex w-60 flex-col gap-2 rounded-xl border border-line bg-background p-2 text-foreground shadow-lg">
         <SafetyItems {...props} />
       </div>
     </details>

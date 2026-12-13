@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { Avatar } from "@/components/avatar";
 import { createClient } from "@/lib/supabase/client";
 import { keepLive } from "@/lib/supabase/live";
 import { Linkify } from "@/components/linkify";
@@ -17,6 +19,13 @@ import { MESSAGE_COLUMNS, type ChatMessage } from "./types";
 export type { ChatMessage } from "./types";
 
 type Props = {
+  // The top of the screen: who this chat is with.
+  back: React.ReactNode;
+  title: string;
+  picture: string | null;
+  infoHref: string | null;
+  subtitle: string | null;
+  menu: React.ReactNode;
   lang: Locale;
   t: Dictionary["chats"];
   conversationId: string;
@@ -38,6 +47,12 @@ const BILINGUAL_KEY = "chat-bilingual";
 const TRANSCRIPT_RETRY_MS = 30_000;
 
 export function ChatRoom({
+  back,
+  title,
+  picture,
+  infoHref,
+  subtitle,
+  menu,
   lang,
   t,
   conversationId,
@@ -69,7 +84,9 @@ export function ChatRoom({
   const [bilingual, setBilingual] = useState(false);
   const requested = useRef(new Set<string>(Object.keys(initialTranslations)));
   const transcriptAsked = useRef(new Set<string>());
-  const bottom = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  // Is the reader at the newest message (and not reading older ones)?
+  const atEnd = useRef(true);
 
   // Always the latest list, for code that runs outside of rendering.
   const messagesRef = useRef(messages);
@@ -154,7 +171,11 @@ export function ChatRoom({
   }
 
   function jumpTo(id: string) {
-    document.getElementById(`msg-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const box = list.current;
+    const target = document.getElementById(`msg-${id}`);
+    if (!box || !target) return;
+    const offset = target.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    box.scrollTo({ top: box.scrollTop + offset - box.clientHeight / 3, behavior: "smooth" });
   }
 
   // Mark the chat as read (removes the "unread" dot in the chat list).
@@ -337,27 +358,65 @@ export function ChatRoom({
     whatsapp: t.whatsapp,
   };
 
-  // Keep the newest message in view.
+  // Keep the newest message in view. Only the list itself scrolls: asking the
+  // phone to "scroll into view" moves the whole screen when the keyboard is
+  // open, and pushes the typing bar out of sight.
+  function scrollToEnd() {
+    const box = list.current;
+    if (box) box.scrollTop = box.scrollHeight;
+  }
   useEffect(() => {
-    bottom.current?.scrollIntoView({ block: "end" });
+    atEnd.current = true;
+    scrollToEnd();
   }, [messages.length]);
+
+  // The keyboard opened, or a photo finished loading: stay at the end.
+  useEffect(() => {
+    const box = list.current;
+    if (!box) return;
+    const observer = new ResizeObserver(() => {
+      if (atEnd.current) scrollToEnd();
+    });
+    observer.observe(box);
+    if (box.firstElementChild) observer.observe(box.firstElementChild);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <>
-      <div className="flex justify-end px-4 pt-2 pb-1">
-        <button
-          type="button"
-          onClick={toggleBilingual}
-          aria-pressed={bilingual}
-          className={`rounded-full border px-3 py-1 text-sm ${
-            bilingual ? "border-brand bg-brand text-white" : "border-line text-muted"
-          }`}
-        >
-          🌐 {t.bilingual}
-        </button>
-      </div>
+      <header className="relative z-10 mx-5 mt-[max(0.75rem,env(safe-area-inset-top))] mb-2.5 flex shrink-0 items-center gap-2 rounded-[1.75rem] bg-brand px-2 py-2.5 text-white shadow-[0_6px_20px_rgb(80_30_180/0.28)]">
+        {back}
+        <span className="shrink-0 rounded-full bg-white/25 p-[3px]">
+          <Avatar url={picture} name={title} size={46} />
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+          {infoHref ? (
+            <Link href={infoHref} className="max-w-full truncate text-lg leading-tight font-bold">
+              <bdi>{title}</bdi>
+            </Link>
+          ) : (
+            <h1 className="max-w-full truncate text-lg leading-tight font-bold">
+              <bdi>{title}</bdi>
+            </h1>
+          )}
+          <div className="flex max-w-full items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleBilingual}
+              aria-pressed={bilingual}
+              className={`shrink-0 rounded-full px-2.5 py-1 text-xs leading-none font-semibold ${
+                bilingual ? "bg-white text-violet-800" : "bg-white/20 text-white"
+              }`}
+            >
+              🌐 {t.bilingual}
+            </button>
+            {subtitle && <span className="truncate text-xs text-white/85">{subtitle}</span>}
+          </div>
+        </div>
+        {menu}
+      </header>
       {pinned && (
-        <div className="mx-3 mb-1 flex items-center gap-2 rounded-2xl border border-line bg-background px-3 py-2 shadow-soft">
+        <div className="mx-5 mb-2.5 flex shrink-0 items-center gap-2 rounded-2xl border border-line bg-background px-3 py-2 shadow-soft">
           <button
             type="button"
             onClick={() => jumpTo(pinned.id)}
@@ -391,7 +450,15 @@ export function ChatRoom({
           )}
         </div>
       )}
-      <div className="chat-wallpaper mx-3 flex flex-1 flex-col overflow-y-auto overscroll-contain rounded-3xl border border-line px-3 py-3">
+      <div
+        ref={list}
+        onScroll={(e) => {
+          const box = e.currentTarget;
+          atEnd.current = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+        }}
+        className="chat-wallpaper mx-5 min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-3xl border border-line"
+      >
+        <div className="flex min-h-full flex-col p-3.5">
         {messages.length === 0 && (
           <p className="m-auto text-muted">{t.noMessages}</p>
         )}
@@ -467,7 +534,7 @@ export function ChatRoom({
             </div>
           );
         })}
-        <div ref={bottom} />
+        </div>
       </div>
 
       {menuFor && (
@@ -538,11 +605,11 @@ export function ChatRoom({
         />
       )}
       {blocked ? (
-        <p className="mx-3 mt-2 mb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))] rounded-3xl border border-line bg-background px-4 py-4 text-center text-muted shadow-soft">
+        <p className="mx-5 mt-2.5 mb-(--chat-bottom) shrink-0 rounded-3xl border border-line bg-background px-4 py-4 text-center text-muted shadow-soft">
           🚫 {s.blockedNotice}
         </p>
       ) : adminsOnly && !isAdmin ? (
-        <p className="mx-3 mt-2 mb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))] rounded-3xl border border-line bg-background px-4 py-4 text-center text-muted shadow-soft">
+        <p className="mx-5 mt-2.5 mb-(--chat-bottom) shrink-0 rounded-3xl border border-line bg-background px-4 py-4 text-center text-muted shadow-soft">
           🔒 {g.adminsOnlyNotice}
         </p>
       ) : (

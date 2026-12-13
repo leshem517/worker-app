@@ -103,3 +103,20 @@ a:active {
   background-image: radial-gradient(color-mix(in oklab, var(--color-brand) 9%, transparent) 1px, transparent 1px);
   background-size: 18px 18px;
 }
+
+/* Room under the chat's typing bar; less while the keyboard is open. */
+.chat-frame {
+  --chat-bottom: max(1.75rem, calc(env(safe-area-inset-bottom) + 0.75rem));
+}
+.chat-frame[data-keyboard] {
+  --chat-bottom: 0.625rem;
+}
+
+/* iPhones zoom the whole screen when a field's letters are under 16px. */
+@layer base {
+  input,
+  textarea,
+  select {
+    font-size: max(1rem, 16px);
+  }
+}

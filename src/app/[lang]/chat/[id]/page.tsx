@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getDirection, isLocale, type Locale } from "@/i18n/config";
+import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUserAndProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
-import { Avatar } from "@/components/avatar";
 import { UserMenu } from "@/components/safety";
 import { MESSAGE_COLUMNS } from "./types";
+import { ChatFrame } from "./chat-frame";
 import { ChatRoom, type ChatMessage } from "./chat-room";
 import type { TranslationMap } from "./actions";
 
@@ -16,11 +16,11 @@ const PAGE_SIZE = 50;
 // The chat id isn't known ahead of time, so everything here happens per request.
 export default function ChatPage({ params }: PageProps<"/[lang]/chat/[id]">) {
   return (
-    <main className="mx-auto flex h-dvh w-full max-w-md flex-col">
+    <ChatFrame>
       <Suspense fallback={<div className="flex-1" />}>
         <ChatParams params={params} />
       </Suspense>
-    </main>
+    </ChatFrame>
   );
 }
 
@@ -130,44 +130,34 @@ async function ChatLoader({
 
   return (
     <>
-      <header className="z-10 mx-3 mt-[max(0.5rem,env(safe-area-inset-top))] flex items-center gap-3 rounded-3xl border border-line bg-background/90 px-2 py-1.5 shadow-soft backdrop-blur-md">
-        <Link
-          href={`/${lang}`}
-          aria-label={t.back}
-          className="rounded-full p-2 text-2xl leading-none hover:bg-surface"
-        >
-          {/* Points "back" in both directions of reading. */}
-          {getDirection(lang) === "rtl" ? "→" : "←"}
-        </Link>
-        {conversation.type === "direct" ? (
-          <>
-            <Avatar url={picture} name={title} size={40} />
-            <bdi className="truncate text-lg font-semibold">{title}</bdi>
-            {other && (
-              <UserMenu myId={user.id} userId={other} name={title} blocked={blocked} t={safetyT} />
-            )}
-          </>
-        ) : (
-          // Groups and communities: tap the name for members and invites.
-          <Link
-            href={`/${lang}/chat/${id}/info`}
-            className="flex min-w-0 flex-1 items-center gap-3 rounded-xl hover:bg-surface"
-          >
-            <Avatar url={picture} name={title} size={40} />
-            <span className="flex min-w-0 flex-col">
-              <bdi className="truncate text-lg font-semibold">{title}</bdi>
-              <span className="truncate text-xs text-muted">
-                {conversation.type === "community" ? "🌍" : "🔒"}{" "}
-                {groupsT.membersCount.replace("{n}", String(memberIds.length))}
-              </span>
-            </span>
-          </Link>
-        )}
-      </header>
       <ChatRoom
         lang={lang}
         t={t}
         conversationId={id}
+        back={
+          <Link
+            href={`/${lang}`}
+            aria-label={t.back}
+            className="flex size-10 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/15"
+          >
+            {/* Points "back" in both directions of reading. */}
+            <svg viewBox="0 0 24 24" className="size-6 rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+          </Link>
+        }
+        title={title}
+        picture={picture}
+        // Groups and communities: tap the name for members and invites.
+        infoHref={conversation.type === "direct" ? null : `/${lang}/chat/${id}/info`}
+        subtitle={
+          conversation.type === "direct"
+            ? null
+            : `${conversation.type === "community" ? "🌍" : "🔒"} ${groupsT.membersCount.replace("{n}", String(memberIds.length))}`
+        }
+        menu={
+          other ? <UserMenu myId={user.id} userId={other} name={title} blocked={blocked} t={safetyT} /> : null
+        }
         myId={user.id}
         isGroup={conversation.type !== "direct"}
         people={people}
