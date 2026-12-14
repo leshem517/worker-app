@@ -2,6 +2,7 @@
 
 import { Icon } from "@/components/icon";
 import { useEffect, useState } from "react";
+import { usePhotosLoadNow } from "@/lib/photo-loading";
 import { createClient } from "@/lib/supabase/client";
 import { MEDIA_BUCKET } from "./types";
 
@@ -35,29 +36,60 @@ export function useMediaLink(path: string | null) {
   return url;
 }
 
-type ImageLabels = { alt: string; close: string; translating: string; title: string; noText: string };
+type ImageLabels = { alt: string; show: string; close: string; translating: string; title: string; noText: string };
+
+// Photos that were already loaded: no need to ask again.
+const seen = new Set<string>();
 
 /**
- * A photo in the chat. Tapping it opens it over the chat (with a close
+ * A photo in the chat. If photos don't load by themselves (a choice on the
+ * profile screen), it waits for a tap. Tapping it opens it over the chat (with a close
  * button), together with a translation of any text written in it.
  */
 export function ChatImage({
   path,
+  mine,
   labels,
   translate,
 }: {
   path: string;
+  mine: boolean; // a photo I sent always shows
   labels: ImageLabels;
   translate: () => Promise<string | null>;
 }) {
-  const url = useMediaLink(path);
+  const auto = usePhotosLoadNow();
+  const [asked, setAsked] = useState(() => mine || seen.has(path));
+  // Once it's shown it stays, even if the Wi-Fi goes away.
+  const [loaded, setLoaded] = useState(false);
+  const load = auto || asked || loaded;
+  const url = useMediaLink(load ? path : null);
   const [open, setOpen] = useState(false);
+  if (!load) {
+    return (
+      <button
+        type="button"
+        onClick={() => setAsked(true)}
+        className="flex h-32 w-56 max-w-full flex-col items-center justify-center gap-2 rounded-xl bg-brand-soft text-sm font-semibold text-brand"
+      >
+        <Icon name="image" className="text-2xl" />
+        {labels.show}
+      </button>
+    );
+  }
   if (!url) return <div className="h-48 w-56 animate-pulse rounded-xl bg-surface" />;
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className="block">
         {/* eslint-disable-next-line @next/next/no-img-element -- private, temporary links */}
-        <img src={url} alt={labels.alt} className="max-h-80 w-auto max-w-full rounded-xl" />
+        <img
+          src={url}
+          alt={labels.alt}
+          onLoad={() => {
+            seen.add(path);
+            setLoaded(true);
+          }}
+          className="max-h-80 w-auto max-w-full rounded-xl"
+        />
       </button>
       {open && (
         <ImageViewer url={url} labels={labels} translate={translate} onClose={() => setOpen(false)} />
@@ -138,8 +170,8 @@ function ImageViewer({
   );
 }
 
-export function VoicePlayer({ path }: { path: string }) {
+export function VoicePlayer({ path, onPlay }: { path: string; onPlay?: () => void }) {
   const url = useMediaLink(path);
   if (!url) return <div className="h-10 w-56 animate-pulse rounded-full bg-surface" />;
-  return <audio controls preload="metadata" src={url} className="h-10 w-60 max-w-full" />;
+  return <audio controls preload="metadata" src={url} onPlay={onPlay} className="h-10 w-60 max-w-full" />;
 }

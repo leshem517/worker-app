@@ -109,7 +109,14 @@
     "maps": "Maps",
     "call": "Call",
     "myLocation": "My location",
-    "deletedUser": "Deleted account"
+    "deletedUser": "Deleted account",
+    "online": "Online",
+    "receiptSent": "Sent",
+    "receiptRead": "Read",
+    "receiptHeard": "Listened",
+    "readBy": "Read by {n} of {total}",
+    "heardBy": "Listened by {n} of {total}",
+    "showPhoto": "Show photo"
   },
   "home": {
     "welcome": "Welcome",
@@ -450,5 +457,35 @@
     "continue": "Continue",
     "language": "Change language",
     "error": "Something went wrong. Please try again."
+  },
+  "me": {
+    "status": "Status",
+    "statusHint": "People you chat with see it under your name.",
+    "statusAdd": "Add a status",
+    "statusWrite": "Or write your own",
+    "statusSave": "Save",
+    "statusRemove": "Remove status",
+    "available": "Available",
+    "work": "At work",
+    "busy": "Busy",
+    "home": "At home",
+    "rest": "Resting",
+    "vacation": "On vacation",
+    "details": "My details",
+    "editDetails": "Edit my details",
+    "privacy": "Privacy",
+    "showOnline": "Show when I'm online",
+    "showOnlineHint": "People in your private chats and groups see a green dot while you use the app.",
+    "photos": "Photos in chats",
+    "photosHint": "When should photos load by themselves?",
+    "always": "Always",
+    "alwaysHint": "Wi-Fi and SIM internet",
+    "wifi": "Wi-Fi only",
+    "wifiHint": "Saves your SIM internet",
+    "never": "Never",
+    "neverHint": "Tap a photo to load it",
+    "wifiUnknown": "This phone doesn't tell the app if you're on Wi-Fi. With this choice, tap a photo to load it.",
+    "account": "Account",
+    "saveError": "Not saved. Try again."
   }
 }

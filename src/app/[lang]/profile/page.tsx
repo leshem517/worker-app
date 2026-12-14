@@ -8,6 +8,11 @@ import { cities, cityName, countryName, originCountries } from "@/lib/places";
 import { safeNextPath } from "@/lib/format";
 import { ProfileForm } from "./profile-form";
 import { DeleteAccount } from "./delete-account";
+import { ProfileHero } from "./profile-hero";
+import { Fold, Group, ROW, RowBody } from "./rows";
+import { OnlineSwitch, PhotoChoice } from "./settings";
+import { Icon, type IconName } from "@/components/icon";
+import { createClient } from "@/lib/supabase/server";
 import { SignOutButton } from "../sign-out-button";
 
 // Create or edit your profile. New users land here right after signing in.
@@ -49,48 +54,95 @@ async function ProfileLoader({
     .map((c) => ({ value: c.id, label: cityName(c.id, lang) }))
     .sort((a, b) => a.label.localeCompare(b.label, lang));
 
+  const form = (
+    <ProfileForm
+      lang={lang}
+      t={t.profile}
+      userId={user.id}
+      next={next}
+      editing={!!profile}
+      initial={{
+        displayName: profile?.display_name ?? (user.user_metadata?.full_name as string | undefined) ?? "",
+        avatarUrl: profile?.avatar_url ?? (user.user_metadata?.avatar_url as string | undefined) ?? null,
+        originCountry: profile?.origin_country ?? "",
+        homeCity: profile?.home_city ?? "",
+        workCity: profile?.work_city ?? "",
+      }}
+      countries={countries}
+      cities={cityOptions}
+    />
+  );
+  const signedInAs = user.email || (user.phone ? `+${user.phone}` : null);
+
+  // First visit: just the form.
+  if (!profile) {
+    return (
+      <>
+        <div className="flex flex-col gap-2 text-center">
+          <h1 className="text-3xl font-bold">{t.profile.titleNew}</h1>
+          <p className="text-muted">{t.profile.intro}</p>
+        </div>
+        {form}
+        <SignOutButton lang={lang} className="min-h-11 text-muted">
+          <Icon name="leave" lead />
+          {t.home.signOut}
+        </SignOutButton>
+      </>
+    );
+  }
+
+  const supabase = await createClient();
+  const { data: presence } = await supabase.from("presence").select("show_online").maybeSingle();
+  const facts: { icon: IconName; text: string }[] = [];
+  if (profile.origin_country) facts.push({ icon: "globe", text: countryName(profile.origin_country, lang) });
+  if (profile.home_city) facts.push({ icon: "home", text: cityName(profile.home_city, lang) });
+  if (profile.work_city) facts.push({ icon: "work", text: cityName(profile.work_city, lang) });
+
   return (
     <>
-      <div className="flex flex-col gap-2 text-center">
-        <h1 className="text-3xl font-bold">{profile ? t.profile.titleEdit : t.profile.titleNew}</h1>
-        <p className="text-muted">{t.profile.intro}</p>
-      </div>
-      <ProfileForm
-        lang={lang}
+      <ProfileHero
         t={t.profile}
+        me={t.me}
         userId={user.id}
-        next={next}
-        initial={{
-          displayName:
-            profile?.display_name ??
-            (user.user_metadata?.full_name as string | undefined) ??
-            "",
-          avatarUrl:
-            profile?.avatar_url ??
-            (user.user_metadata?.avatar_url as string | undefined) ??
-            null,
-          originCountry: profile?.origin_country ?? "",
-          homeCity: profile?.home_city ?? "",
-          workCity: profile?.work_city ?? "",
-        }}
-        countries={countries}
-        cities={cityOptions}
+        name={profile.display_name}
+        avatarUrl={profile.avatar_url}
+        status={profile.status_text}
+        facts={facts}
       />
-      <div className="mt-4 flex flex-col items-center gap-4 border-t border-line pt-6">
-        {(user.email || user.phone) && (
-          <p className="text-center text-sm text-muted">
-            {t.profile.signedInAs}{" "}
-            <bdi dir="ltr" className="font-semibold text-foreground">
-              {user.email || `+${user.phone}`}
-            </bdi>
-          </p>
+      <Group title={t.me.details}>
+        <Fold icon="user" title={t.me.editDetails}>
+          {form}
+        </Fold>
+      </Group>
+      <Group title={t.me.privacy}>
+        <OnlineSwitch initial={presence?.show_online !== false} me={t.me} />
+      </Group>
+      <Group title={t.me.photos}>
+        <PhotoChoice me={t.me} />
+      </Group>
+      <Group title={t.me.account}>
+        {signedInAs && (
+          <div className={ROW}>
+            <RowBody
+              icon="info"
+              title={t.profile.signedInAs}
+              hint={
+                <bdi dir="ltr" className="break-all">
+                  {signedInAs}
+                </bdi>
+              }
+            />
+          </div>
         )}
-        <Link href={`/${lang}/language`} className="text-muted underline">
-          {t.home.changeLanguage}
+        <Link href={`/${lang}/language`} className={ROW}>
+          <RowBody icon="languages" title={t.home.changeLanguage} />
+          <Icon name="next" className="text-muted/60" />
         </Link>
-        <SignOutButton lang={lang} label={t.home.signOut} />
-        <DeleteAccount lang={lang} t={t.account} />
-      </div>
+        <SignOutButton lang={lang} className={ROW}>
+          <RowBody icon="leave" title={t.home.signOut} />
+        </SignOutButton>
+      </Group>
+      <DeleteAccount lang={lang} t={t.account} />
     </>
   );
 }

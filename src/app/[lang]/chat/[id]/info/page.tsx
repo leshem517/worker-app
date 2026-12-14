@@ -7,6 +7,7 @@ import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUserAndProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { cityName, countryName } from "@/lib/places";
+import { readStatus } from "@/lib/status";
 import { Avatar } from "@/components/avatar";
 import { InviteBox } from "./invite-box";
 import { LeaveButton } from "./leave-button";
@@ -60,7 +61,7 @@ async function InfoLoader({ lang, id, t }: { lang: Locale; id: string; t: Dictio
 
   const { data: profiles } = await supabase
     .from("profiles")
-    .select("id, display_name, avatar_url")
+    .select("id, display_name, avatar_url, status_text")
     .in("id", members.map((m) => m.user_id));
   const people = new Map((profiles ?? []).map((p) => [p.id as string, p]));
 
@@ -151,13 +152,22 @@ async function InfoLoader({ lang, id, t }: { lang: Locale; id: string; t: Dictio
           {members.map((m) => {
             const p = people.get(m.user_id);
             const name = (p?.display_name as string | undefined) ?? "?";
+            const status = readStatus(p?.status_text as string | null | undefined, t.me);
             return (
               <li key={m.user_id} className="flex items-center gap-3 py-2">
                 <Avatar url={(p?.avatar_url as string | null) ?? null} name={name} size={40} />
-                <bdi className="flex-1 truncate">
-                  {name}
-                  {m.user_id === user.id && <span className="text-muted"> ({g.you})</span>}
-                </bdi>
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <bdi className="truncate">
+                    {name}
+                    {m.user_id === user.id && <span className="text-muted"> ({g.you})</span>}
+                  </bdi>
+                  {status && (
+                    <span className="text-xs break-words text-muted">
+                      {status.icon && <Icon name={status.icon} lead />}
+                      <bdi>{status.text}</bdi>
+                    </span>
+                  )}
+                </div>
                 {m.role !== "member" && (
                   <span className="rounded-full bg-surface px-2 py-0.5 text-xs text-brand">
                     {m.role === "owner" ? g.roleOwner : g.roleAdmin}

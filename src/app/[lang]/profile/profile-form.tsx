@@ -3,8 +3,10 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { Icon } from "@/components/icon";
 import { Avatar } from "@/components/avatar";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { uploadAvatar } from "./upload-avatar";
 import { shrinkImage } from "@/lib/image";
 import type { Locale } from "@/i18n/config";
 
@@ -15,6 +17,8 @@ type Props = {
   t: Dictionary["profile"];
   userId: string;
   next: string | null; // where to go after saving
+  // Changing details of an existing profile: no photo here, and stay on the page.
+  editing: boolean;
   initial: {
     displayName: string;
     avatarUrl: string | null;
@@ -26,7 +30,7 @@ type Props = {
   cities: Option[];
 };
 
-export function ProfileForm({ lang, t, userId, next, initial, countries, cities }: Props) {
+export function ProfileForm({ lang, t, userId, next, editing, initial, countries, cities }: Props) {
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(initial.displayName);
@@ -36,6 +40,7 @@ export function ProfileForm({ lang, t, userId, next, initial, countries, cities 
   const [photo, setPhoto] = useState<Blob | null>(null);
   const [preview, setPreview] = useState<string | null>(initial.avatarUrl);
   const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function pickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
@@ -59,28 +64,27 @@ export function ProfileForm({ lang, t, userId, next, initial, countries, cities 
       return;
     }
     setBusy(true);
+    setSaved(false);
     setError(null);
     const supabase = createClient();
 
     let avatarUrl = initial.avatarUrl;
     if (photo) {
-      const path = `${userId}/${Date.now()}.jpg`;
-      const { error: uploadError } = await supabase.storage
-        .from("avatars")
-        .upload(path, photo, { contentType: "image/jpeg" });
-      if (uploadError) {
-        console.error("avatar upload failed:", uploadError.message);
+      try {
+        avatarUrl = await uploadAvatar(userId, photo);
+      } catch (err) {
+        console.error("avatar upload failed:", err);
         setError(t.photoError);
         setBusy(false);
         return;
       }
-      avatarUrl = supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
     }
 
     const { error: saveError } = await supabase.from("profiles").upsert({
       id: userId,
       display_name: displayName,
-      avatar_url: avatarUrl,
+      // When editing, the photo is changed at the top of the page.
+      ...(editing ? {} : { avatar_url: avatarUrl }),
       language: lang,
       origin_country: originCountry || null,
       home_city: homeCity || null,
@@ -92,15 +96,16 @@ export function ProfileForm({ lang, t, userId, next, initial, countries, cities 
       setBusy(false);
       return;
     }
-    router.replace(next ?? `/${lang}`);
+    if (editing) setSaved(true);
+    else router.replace(next ?? `/${lang}`);
     // The app keeps this screen as it was; make it usable again on return.
     setBusy(false);
     router.refresh();
   }
 
-  const field = "flex flex-col gap-2";
+  const field = "flex flex-col gap-1.5";
   const input =
-    "w-full rounded-xl border border-line bg-background px-4 py-3 text-lg outline-none focus:border-brand";
+    "w-full rounded-2xl border border-line bg-background px-4 py-3 outline-none focus:border-brand";
 
   return (
     <form onSubmit={save} className="flex flex-col gap-5">
@@ -110,7 +115,7 @@ export function ProfileForm({ lang, t, userId, next, initial, countries, cities 
         </p>
       )}
 
-      <div className="flex flex-col items-center gap-3">
+      {!editing && <div className="flex flex-col items-center gap-3">
         <Avatar url={preview} name={name} size={112} />
         <button
           type="button"
@@ -126,10 +131,10 @@ export function ProfileForm({ lang, t, userId, next, initial, countries, cities 
           onChange={pickPhoto}
           className="hidden"
         />
-      </div>
+      </div>}
 
       <label className={field}>
-        <span className="font-medium">{t.name}</span>
+        <span className="text-sm font-medium text-muted">{t.name}</span>
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -147,8 +152,9 @@ export function ProfileForm({ lang, t, userId, next, initial, countries, cities 
       <button
         type="submit"
         disabled={busy}
-        className="mt-2 w-full rounded-xl bg-brand px-4 py-3 text-lg font-semibold text-white disabled:opacity-50"
+        className="mt-2 w-full rounded-2xl bg-brand px-4 py-3 font-semibold text-white disabled:opacity-50"
       >
+        {saved && !busy && <Icon name="check" lead />}
         {busy ? t.saving : t.save}
       </button>
     </form>
@@ -171,8 +177,8 @@ function Select({
   className: string;
 }) {
   return (
-    <label className="flex flex-col gap-2">
-      <span className="font-medium">{label}</span>
+    <label className="flex flex-col gap-1.5">
+      <span className="text-sm font-medium text-muted">{label}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)} className={className}>
         <option value="">{placeholder}</option>
         {options.map((o) => (

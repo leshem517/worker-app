@@ -11,6 +11,7 @@ export type Profile = {
   origin_country: string | null;
   home_city: string | null;
   work_city: string | null;
+  status_text: string | null;
 };
 
 // The signed-in user and their profile (null if they haven't made one yet).
@@ -33,7 +34,7 @@ export const getCurrentUserAndProfile = cache(async () => {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, display_name, avatar_url, language, origin_country, home_city, work_city")
+    .select("id, display_name, avatar_url, language, origin_country, home_city, work_city, status_text")
     .eq("id", user.id)
     .maybeSingle<Profile>();
 

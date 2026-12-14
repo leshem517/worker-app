@@ -1,8 +1,8 @@
 import {
   Accessibility, Ban, Banknote, Bell, BookUser, Briefcase, Building2, Bus, Camera, ChartColumn, Check, ChevronLeft, ChevronRight,
-  CircleCheck, CircleHelp, CircleUserRound, ClipboardList, Contact, CreditCard, Ellipsis, ExternalLink, FileText, Flag,
-  FolderHeart, Globe, HandHeart, HeartPulse, House, IdCard, Image as ImageIcon, Info, Landmark, Languages, Lightbulb,
-  Link2, LoaderCircle, Lock, LogOut, Map as MapIcon, MapPin, MessageCircle, MessageCircleQuestion, MessagesSquare, Mic,
+  CircleCheck, CircleHelp, CircleUserRound, ClipboardList, CheckCheck, ChevronDown, Contact, CreditCard, Ellipsis, ExternalLink, Eye, FileText, Flag,
+  FolderHeart, Globe, HandHeart, Headphones, HeartPulse, House, IdCard, Image as ImageIcon, Info, Landmark, Languages, Lightbulb,
+  Link2, LoaderCircle, Lock, LogOut, Map as MapIcon, MapPin, MessageCircle, MessageCircleQuestion, MessagesSquare, Mic, Moon, Palmtree, Pointer, Wifi,
   Navigation, Paperclip, PencilLine, Phone, Pill, Pin, Plus, RefreshCw, Scale, Search, Send, Share2, Shield,
   Siren, Smartphone, Sparkles, Stethoscope, Trash2, TriangleAlert, Users, UsersRound, Wallet, X,
 } from "lucide-react";
@@ -11,7 +11,8 @@ import {
 const ICONS = {
   accessibility: Accessibility, ban: Ban, bank: Landmark, bell: Bell, building: Building2, bus: Bus, camera: Camera,
   card: CreditCard, chart: ChartColumn, chat: MessageCircle, chats: MessagesSquare, check: Check, checkCircle: CircleCheck,
-  close: X, community: UsersRound, compare: Scale, contact: Contact, doctor: Stethoscope, drive: Navigation, edit: PencilLine,
+  checks: CheckCheck, close: X, down: ChevronDown, eye: Eye, heard: Headphones, rest: Moon, tap: Pointer, vacation: Palmtree, wifi: Wifi,
+  community: UsersRound, compare: Scale, contact: Contact, doctor: Stethoscope, drive: Navigation, edit: PencilLine,
   embassy: Landmark, external: ExternalLink, file: FileText, flag: Flag, globe: Globe, health: HeartPulse, hello: HandHeart,
   help: CircleHelp, home: House, idCard: IdCard, idea: Lightbulb, image: ImageIcon, info: Info, languages: Languages,
   leave: LogOut, link: Link2, list: ClipboardList, loading: LoaderCircle, lock: Lock, map: MapIcon, mic: Mic, money: Wallet,
@@ -52,6 +53,7 @@ const TONE_OF: Partial<Record<IconName, Tone>> = {
   passport: "violet", idCard: "violet", home: "blue", building: "blue", drive: "blue", map: "blue", smartphone: "blue",
   file: "blue", pin: "teal", pill: "teal", money: "peach", card: "peach", contact: "peach", work: "peach", bank: "peach",
   bus: "rose", health: "rose", doctor: "rose", camera: "rose", shield: "violet", compare: "teal", idea: "peach",
+  eye: "teal", wifi: "blue", tap: "peach", languages: "blue", info: "teal", leave: "rose",
 };
 
 /** An icon on a soft rounded tile. */

@@ -3,7 +3,15 @@
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-export function SignOutButton({ lang, label }: { lang: string; label: string }) {
+export function SignOutButton({
+  lang,
+  className,
+  children,
+}: {
+  lang: string;
+  className: string;
+  children: React.ReactNode;
+}) {
   const router = useRouter();
 
   async function signOut() {
@@ -16,9 +24,9 @@ export function SignOutButton({ lang, label }: { lang: string; label: string }) 
     <button
       type="button"
       onClick={signOut}
-      className="rounded-xl border border-line px-5 py-2 font-semibold"
+      className={className}
     >
-      {label}
+      {children}
     </button>
   );
 }

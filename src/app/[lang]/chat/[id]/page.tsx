@@ -6,6 +6,9 @@ import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUserAndProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { UserMenu } from "@/components/safety";
+import { Icon } from "@/components/icon";
+import { PersonLine } from "@/components/presence";
+import { readStatus } from "@/lib/status";
 import { MESSAGE_COLUMNS } from "./types";
 import { ChatFrame } from "./chat-frame";
 import { ChatRoom, type ChatMessage } from "./chat-room";
@@ -28,19 +31,21 @@ async function ChatParams({ params }: { params: Promise<{ lang: string; id: stri
   const { lang, id } = await params;
   if (!isLocale(lang)) notFound();
   const t = await getDictionary(lang);
-  return <ChatLoader lang={lang} id={id} t={t.chats} groupsT={t.groups} safetyT={t.safety} />;
+  return <ChatLoader lang={lang} id={id} t={t.chats} me={t.me} groupsT={t.groups} safetyT={t.safety} />;
 }
 
 async function ChatLoader({
   lang,
   id,
   t,
+  me,
   groupsT,
   safetyT,
 }: {
   lang: Locale;
   id: string;
   t: Dictionary["chats"];
+  me: Dictionary["me"];
   groupsT: Dictionary["groups"];
   safetyT: Dictionary["safety"];
 }) {
@@ -70,7 +75,7 @@ async function ChatLoader({
 
   const { data: profiles } = await supabase
     .from("profiles")
-    .select("id, display_name, avatar_url")
+    .select("id, display_name, avatar_url, status_text")
     .in("id", memberIds);
   const people = Object.fromEntries(
     (profiles ?? []).map((p) => [p.id, { name: p.display_name as string, avatar: p.avatar_url as string | null }]),
@@ -123,6 +128,7 @@ async function ChatLoader({
       .maybeSingle();
     blocked = !!block;
   }
+  const status = readStatus(profiles?.find((p) => p.id === other)?.status_text as string | null | undefined, me);
   const picture =
     conversation.type === "direct"
       ? (other && people[other]?.avatar) || null
@@ -151,9 +157,14 @@ async function ChatLoader({
         // Groups and communities: tap the name for members and invites.
         infoHref={conversation.type === "direct" ? null : `/${lang}/chat/${id}/info`}
         subtitle={
-          conversation.type === "direct"
-            ? null
-            : `${conversation.type === "community" ? "community" : "lock"} ${groupsT.membersCount.replace("{n}", String(memberIds.length))}`
+          conversation.type !== "direct" ? (
+            <span className="truncate text-xs text-muted">
+              <Icon name={conversation.type === "community" ? "community" : "lock"} lead />
+              {groupsT.membersCount.replace("{n}", String(memberIds.length))}
+            </span>
+          ) : other && !blocked ? (
+            <PersonLine userId={other} label={t.online} status={status} />
+          ) : null
         }
         menu={
           other ? <UserMenu myId={user.id} userId={other} name={title} blocked={blocked} t={safetyT} /> : null

@@ -2,6 +2,7 @@
 
 import { Icon } from "@/components/icon";
 import { useEffect, useRef, useState } from "react";
+import type { RealtimeChannel } from "@supabase/supabase-js";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { createClient } from "@/lib/supabase/client";
@@ -15,6 +16,7 @@ import { ensureTranslations, transcribeVoice, translateImage, type TranslationMa
 import { Composer } from "./composer";
 import { ChatImage, VoicePlayer } from "./media";
 import { ContactCard, FileCard, LocationCard } from "./attachments";
+import { ReceiptMark, ReceiptText, useReceipts } from "./receipts";
 import { MESSAGE_COLUMNS, type ChatMessage } from "./types";
 
 export type { ChatMessage } from "./types";
@@ -25,7 +27,7 @@ type Props = {
   title: string;
   picture: string | null;
   infoHref: string | null;
-  subtitle: string | null;
+  subtitle: React.ReactNode;
   menu: React.ReactNode;
   lang: Locale;
   t: Dictionary["chats"];
@@ -46,6 +48,8 @@ type Props = {
 const BILINGUAL_KEY = "chat-bilingual";
 // A recording whose text hasn't arrived after this long is asked for again.
 const TRANSCRIPT_RETRY_MS = 30_000;
+// In bigger groups, read marks update when the chat is opened, not live.
+const LIVE_READ_MARKS_MAX = 30;
 
 export function ChatRoom({
   back,
@@ -88,6 +92,10 @@ export function ChatRoom({
   const list = useRef<HTMLDivElement>(null);
   // Is the reader at the newest message (and not reading older ones)?
   const atEnd = useRef(true);
+
+  const { receiptOf, refresh: refreshReceipts } = useReceipts(conversationId, myId, messages);
+  const liveChannel = useRef<RealtimeChannel | null>(null);
+  const played = useRef(new Set<string>());
 
   // Always the latest list, for code that runs outside of rendering.
   const messagesRef = useRef(messages);
@@ -180,12 +188,27 @@ export function ChatRoom({
   }
 
   // Mark the chat as read (removes the "unread" dot in the chat list).
+  // Only when the chat is really in front of the reader.
   async function markRead() {
-    await createClient()
-      .from("members")
-      .update({ last_read_at: new Date().toISOString() })
-      .eq("conversation_id", conversationId)
-      .eq("user_id", myId);
+    if (document.visibilityState !== "visible") return;
+    const { error } = await createClient().rpc("mark_read", { p_conversation: conversationId });
+    if (!error) tellOthers();
+  }
+
+  // A nudge with nothing in it: the others then ask the server what changed.
+  function tellOthers() {
+    const channel = liveChannel.current;
+    if (channel?.state !== "joined" || Object.keys(people).length > LIVE_READ_MARKS_MAX) return;
+    channel.send({ type: "broadcast", event: "read", payload: {} });
+  }
+
+  // I pressed play on someone's recording.
+  async function markPlayed(id: string) {
+    if (played.current.has(id)) return;
+    played.current.add(id);
+    const { error } = await createClient().rpc("mark_played", { p_message: id });
+    if (error) played.current.delete(id);
+    else tellOthers();
   }
 
   // Live updates: new messages appear without refreshing the page, and a
@@ -206,7 +229,8 @@ export function ChatRoom({
         .order("created_at")
         .limit(100);
       (missed ?? []).forEach((m) => add(m as ChatMessage));
-      if (missed?.length) markRead();
+      markRead();
+      refreshReceipts();
 
       // Recordings whose text may have arrived while we weren't listening.
       const waiting = current.filter((m) => m.kind === "voice" && m.body === null && !m.deleted_at).map((m) => m.id);
@@ -237,8 +261,10 @@ export function ChatRoom({
     return keepLive(
       supabase,
       `chat:${conversationId}`,
-      (channel) =>
-        channel
+      (channel) => {
+        liveChannel.current = channel;
+        return channel
+          .on("broadcast", { event: "read" }, refreshReceipts)
           .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter }, (payload) => {
             add(payload.new as ChatMessage);
             markRead();
@@ -262,7 +288,8 @@ export function ChatRoom({
               setAdminsOnly(c.admins_only_post);
               showPinned(c.pinned_message_id);
             },
-          ),
+          );
+      },
       () => {
         catchUp();
         catchUpSettings();
@@ -344,6 +371,7 @@ export function ChatRoom({
 
   const imageLabels = {
     alt: t.photoAlt,
+    show: t.showPhoto,
     close: t.close,
     translating: t.imageTranslating,
     title: t.imageTranslation,
@@ -411,7 +439,7 @@ export function ChatRoom({
             >
               <Icon name="languages" lead />{t.bilingual}
             </button>
-            {subtitle && <span className="truncate text-xs text-muted">{subtitle}</span>}
+            {subtitle}
           </div>
         </div>
         {menu}
@@ -496,11 +524,14 @@ export function ChatRoom({
                 {m.kind === "image" && m.media_url && (
                   <ChatImage
                     path={m.media_url}
+                    mine={mine}
                     labels={imageLabels}
                     translate={() => translateImage(conversationId, m.id, lang)}
                   />
                 )}
-                {m.kind === "voice" && m.media_url && <VoicePlayer path={m.media_url} />}
+                {m.kind === "voice" && m.media_url && (
+                  <VoicePlayer path={m.media_url} onPlay={mine ? undefined : () => markPlayed(m.id)} />
+                )}
                 {!m.deleted_at && m.kind === "file" && m.media_url && (
                   <FileCard path={m.media_url} name={m.body} mine={mine} l={cardLabels} />
                 )}
@@ -528,7 +559,10 @@ export function ChatRoom({
                   >
                     {pinned?.id === m.id ? <Icon name="tack" /> : <Icon name="more" />}
                   </button>
-                  {formatMessageTime(m.created_at, lang)}
+                  <span className="flex items-center gap-1">
+                    {formatMessageTime(m.created_at, lang)}
+                    {mine && !m.deleted_at && <ReceiptMark receipt={receiptOf(m)} t={t} />}
+                  </span>
                 </p>
               </div>
             </div>
@@ -547,6 +581,9 @@ export function ChatRoom({
           onClick={(e) => e.target === e.currentTarget && setMenuFor(null)}
         >
           <div className="flex w-full max-w-sm flex-col gap-2 rounded-t-2xl bg-background p-4 shadow-xl sm:rounded-2xl">
+            {menuFor.sender_id === myId && !menuFor.deleted_at && (
+              <ReceiptText m={menuFor} receipt={receiptOf(menuFor)} t={t} />
+            )}
             {isAdmin && !menuFor.deleted_at && (
               <button
                 type="button"

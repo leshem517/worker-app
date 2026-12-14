@@ -29,13 +29,14 @@ export function DeleteAccount({ lang, t }: { lang: string; t: Dictionary["accoun
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="min-h-11 text-sm text-red-700 underline dark:text-red-300">
+      <button type="button" onClick={() => setOpen(true)} className="min-h-11 self-center text-sm text-red-700 dark:text-red-300">
+        <Icon name="trash" lead />
         {t.delete}
       </button>
     );
   }
   return (
-    <section className="flex w-full flex-col gap-3 rounded-2xl border-2 border-red-300 p-4 text-start dark:border-red-900">
+    <section className="flex w-full flex-col gap-3 rounded-3xl border border-red-300 p-4 text-start dark:border-red-900">
       <h2 className="font-bold"><Icon name="trash" lead />{t.delete}</h2>
       <p>{t.erased}</p>
       <p>{t.stays}</p>

@@ -11,6 +11,7 @@ import {
 import { getDirection, isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { BottomNav } from "@/components/bottom-nav";
+import { Presence } from "@/components/presence";
 import { ConsentGate } from "@/components/consent-gate";
 import "../globals.css";
 
@@ -82,6 +83,7 @@ export default async function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         {children}
+        <Presence />
         <Suspense fallback={null}>
           <BottomNav lang={lang} labels={t.nav} />
         </Suspense>

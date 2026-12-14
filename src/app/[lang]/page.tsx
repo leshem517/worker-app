@@ -7,6 +7,7 @@ import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUserAndProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { formatChatTime } from "@/lib/format";
+import { OnlineDot } from "@/components/presence";
 import { Avatar } from "@/components/avatar";
 import { Logo } from "@/components/logo";
 import { ShareLinkButton } from "./share-link-button";
@@ -101,13 +102,13 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
         </div>
       </header>
 
-      <h1 className="px-5 pt-3 pb-4 text-[2rem] leading-tight font-extrabold tracking-tight">{t.chats.title}</h1>
+      <h1 className="px-5 pt-1 pb-2.5 text-2xl leading-tight font-extrabold tracking-tight">{t.chats.title}</h1>
       {chats.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-12 text-center">
           <p className="text-lg text-muted">{t.chats.empty}</p>
         </div>
       ) : (
-        <ul className="flex flex-col gap-2.5 px-5">
+        <ul className="flex flex-col gap-1 px-4">
           {chats.map((c) => {
             const title = c.type === "direct" ? c.other_name ?? t.chats.deletedUser : c.name ?? "?";
             const picture = c.type === "direct" ? c.other_avatar : c.avatar_url;
@@ -115,23 +116,26 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
               <li key={c.id}>
                 <Link
                   href={`/${lang}/chat/${c.id}`}
-                  className={`flex items-center gap-3 rounded-[1.75rem] px-3.5 py-3.5 shadow-soft transition-colors ${
+                  className={`flex items-center gap-2.5 rounded-2xl px-3 py-1 shadow-soft transition-colors ${
                     c.unread ? "bg-fan" : "bg-background/75"
                   }`}
                 >
-                  <Avatar url={picture} name={title} size={54} />
+                  <span className="relative shrink-0">
+                    <Avatar url={picture} name={title} size={34} />
+                    {c.type === "direct" && c.other_user && <OnlineDot userId={c.other_user} label={t.chats.online} />}
+                  </span>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex items-baseline justify-between gap-2">
-                      <bdi className={`truncate ${c.unread ? "font-bold" : "font-semibold"}`}>{title}</bdi>
-                      <span className={`shrink-0 text-xs ${c.unread ? "font-semibold text-brand" : "text-muted"}`}>
+                      <bdi className={`truncate text-[15px] leading-[1.35rem] ${c.unread ? "font-bold" : "font-semibold"}`}>{title}</bdi>
+                      <span className={`shrink-0 text-[11px] ${c.unread ? "font-semibold text-brand" : "text-muted"}`}>
                         {c.last_body || c.last_kind ? formatChatTime(c.last_message_at, lang, now) : ""}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <bdi className={`truncate text-sm ${c.unread ? "text-foreground" : "text-muted"}`}>
+                      <bdi className={`truncate text-[13px] leading-[1.1rem] ${c.unread ? "text-foreground" : "text-muted"}`}>
                         {preview(c)}
                       </bdi>
-                      {c.unread && <span className="size-2.5 shrink-0 rounded-full bg-(--brand)" aria-hidden="true" />}
+                      {c.unread && <span className="size-2 shrink-0 rounded-full bg-(--brand)" aria-hidden="true" />}
                     </div>
                   </div>
                 </Link>
