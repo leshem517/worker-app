@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUserAndProfile } from "@/lib/profile";
-import { cities, cityName, countryName, originCountries } from "@/lib/places";
+import { cityName, countryName, originCountries } from "@/lib/places";
 import { safeNextPath } from "@/lib/format";
 import { ProfileForm } from "./profile-form";
 import { DeleteAccount } from "./delete-account";
@@ -50,14 +50,12 @@ async function ProfileLoader({
   const countries = originCountries
     .map((code) => ({ value: code, label: countryName(code, lang) }))
     .sort((a, b) => a.label.localeCompare(b.label, lang));
-  const cityOptions = cities
-    .map((c) => ({ value: c.id, label: cityName(c.id, lang) }))
-    .sort((a, b) => a.label.localeCompare(b.label, lang));
 
   const form = (
     <ProfileForm
       lang={lang}
       t={t.profile}
+      tc={t.cities}
       userId={user.id}
       next={next}
       editing={!!profile}
@@ -69,7 +67,10 @@ async function ProfileLoader({
         workCity: profile?.work_city ?? "",
       }}
       countries={countries}
-      cities={cityOptions}
+      cityNames={{
+        home: profile?.home_city ? cityName(profile.home_city, lang) : "",
+        work: profile?.work_city ? cityName(profile.work_city, lang) : "",
+      }}
     />
   );
   const signedInAs = user.email || (user.phone ? `+${user.phone}` : null);

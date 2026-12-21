@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Icon } from "@/components/icon";
+import { CityPicker } from "@/components/city-picker";
 import { Avatar } from "@/components/avatar";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { uploadAvatar } from "./upload-avatar";
@@ -15,6 +16,7 @@ type Option = { value: string; label: string };
 type Props = {
   lang: Locale;
   t: Dictionary["profile"];
+  tc: Dictionary["cities"];
   userId: string;
   next: string | null; // where to go after saving
   // Changing details of an existing profile: no photo here, and stay on the page.
@@ -27,10 +29,10 @@ type Props = {
     workCity: string;
   };
   countries: Option[];
-  cities: Option[];
+  cityNames: { home: string; work: string }; // names of the saved cities
 };
 
-export function ProfileForm({ lang, t, userId, next, editing, initial, countries, cities }: Props) {
+export function ProfileForm({ lang, t, tc, userId, next, editing, initial, countries, cityNames }: Props) {
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(initial.displayName);
@@ -146,8 +148,14 @@ export function ProfileForm({ lang, t, userId, next, editing, initial, countries
       </label>
 
       <Select label={t.origin} value={originCountry} onChange={setOriginCountry} options={countries} placeholder={t.choose} className={input} />
-      <Select label={t.homeCity} value={homeCity} onChange={setHomeCity} options={cities} placeholder={t.choose} className={input} />
-      <Select label={t.workCity} value={workCity} onChange={setWorkCity} options={cities} placeholder={t.choose} className={input} />
+      <div className={field}>
+        <span className="text-sm font-medium text-muted">{t.homeCity}</span>
+        <CityPicker lang={lang} t={tc} label={t.homeCity} value={homeCity} valueLabel={cityNames.home} onChange={setHomeCity} empty={t.choose} className={input} />
+      </div>
+      <div className={field}>
+        <span className="text-sm font-medium text-muted">{t.workCity}</span>
+        <CityPicker lang={lang} t={tc} label={t.workCity} value={workCity} valueLabel={cityNames.work} onChange={setWorkCity} empty={t.choose} className={input} />
+      </div>
 
       <button
         type="submit"

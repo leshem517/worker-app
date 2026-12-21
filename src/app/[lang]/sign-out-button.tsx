@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { clearDrafts } from "@/lib/drafts";
 
 export function SignOutButton({
   lang,
@@ -16,6 +17,7 @@ export function SignOutButton({
 
   async function signOut() {
     await createClient().auth.signOut();
+    clearDrafts();
     router.replace(`/${lang}/login`);
     router.refresh();
   }

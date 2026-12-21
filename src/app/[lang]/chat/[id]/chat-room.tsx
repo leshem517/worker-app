@@ -654,6 +654,7 @@ export function ChatRoom({
         <Composer
           lang={lang}
           t={t}
+          userId={myId}
           conversationId={conversationId}
           onSent={add}
           onTranscribed={(id, body) => update(id, { body })}

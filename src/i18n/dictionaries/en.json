@@ -116,7 +116,8 @@
     "receiptHeard": "Listened",
     "readBy": "Read by {n} of {total}",
     "heardBy": "Listened by {n} of {total}",
-    "showPhoto": "Show photo"
+    "showPhoto": "Show photo",
+    "draft": "Draft"
   },
   "home": {
     "welcome": "Welcome",
@@ -487,5 +488,13 @@
     "wifiUnknown": "This phone doesn't tell the app if you're on Wi-Fi. With this choice, tap a photo to load it.",
     "account": "Account",
     "saveError": "Not saved. Try again."
+  },
+  "cities": {
+    "search": "Search city or village",
+    "none": "No place found",
+    "common": "Common places",
+    "all": "All places",
+    "close": "Close",
+    "loadError": "The list didn't load. Check your internet and try again."
   }
 }

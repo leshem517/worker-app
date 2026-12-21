@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUserAndProfile } from "@/lib/profile";
-import { cityOptions, countryOptions } from "@/lib/places";
+import { cityName, countryOptions } from "@/lib/places";
 import { NewGroupForm } from "./new-group-form";
 
 // Create a closed group or an open community.
@@ -36,8 +36,9 @@ async function NewGroupLoader({ lang, t }: { lang: Locale; t: Dictionary }) {
     <NewGroupForm
       lang={lang}
       t={t.groups}
+      tc={t.cities}
       countries={countryOptions(lang)}
-      cities={cityOptions(lang)}
+      cityLabel={profile.work_city ? cityName(profile.work_city, lang) : ""}
       defaults={{ city: profile.work_city ?? "", origin: profile.origin_country ?? "" }}
     />
   );

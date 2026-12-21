@@ -6,7 +6,8 @@ import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUserAndProfile } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
-import { cityName, cityOptions, countryName, countryOptions } from "@/lib/places";
+import { CityPicker } from "@/components/city-picker";
+import { cityName, countryName, countryOptions } from "@/lib/places";
 import { Avatar } from "@/components/avatar";
 import { JoinButton } from "@/components/join-button";
 
@@ -80,14 +81,17 @@ async function Search({ lang, t, searchParams }: { lang: Locale; t: Dictionary; 
           className={field}
         />
         <div className="flex gap-2">
-          <select name="city" defaultValue={city} aria-label={g.city} className={field}>
-            <option value="">{g.city}: {g.any}</option>
-            {cityOptions(lang).map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
-              </option>
-            ))}
-          </select>
+          <CityPicker
+            key={city}
+            lang={lang}
+            t={t.cities}
+            label={g.city}
+            name="city"
+            value={city}
+            valueLabel={city ? cityName(city, lang) : ""}
+            empty={`${g.city}: ${g.any}`}
+            className={field}
+          />
           <select name="origin" defaultValue={origin} aria-label={g.origin} className={field}>
             <option value="">{g.origin}: {g.any}</option>
             {countryOptions(lang).map((c) => (

@@ -3,6 +3,7 @@
 import { Icon, type IconName } from "@/components/icon";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { CityPicker } from "@/components/city-picker";
 import { createClient } from "@/lib/supabase/client";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
@@ -12,15 +13,16 @@ type Option = { value: string; label: string };
 type Props = {
   lang: Locale;
   t: Dictionary["groups"];
+  tc: Dictionary["cities"];
   countries: Option[];
-  cities: Option[];
+  cityLabel: string; // name of the starting city
   defaults: { city: string; origin: string };
 };
 
 const field =
   "min-h-12 w-full rounded-xl border border-line bg-background px-4 py-2 outline-none focus:border-brand";
 
-export function NewGroupForm({ lang, t, countries, cities, defaults }: Props) {
+export function NewGroupForm({ lang, t, tc, countries, cityLabel, defaults }: Props) {
   const router = useRouter();
   const [type, setType] = useState<"group" | "community">("group");
   const [name, setName] = useState("");
@@ -118,17 +120,10 @@ export function NewGroupForm({ lang, t, countries, cities, defaults }: Props) {
 
       {type === "community" && (
         <>
-          <label className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1">
             <span className="font-semibold">{t.city}</span>
-            <select value={city} onChange={(e) => setCity(e.target.value)} className={field}>
-              <option value="">{t.any}</option>
-              {cities.map((c) => (
-                <option key={c.value} value={c.value}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-          </label>
+            <CityPicker lang={lang} t={tc} label={t.city} value={city} valueLabel={cityLabel} onChange={setCity} empty={t.any} className={field} />
+          </div>
           <label className="flex flex-col gap-1">
             <span className="font-semibold">{t.origin}</span>
             <select value={origin} onChange={(e) => setOrigin(e.target.value)} className={field}>

@@ -13,6 +13,7 @@ import { Logo } from "@/components/logo";
 import { ShareLinkButton } from "./share-link-button";
 import { InviteContacts } from "./invite-contacts";
 import { ChatListLive } from "./chat-list-live";
+import { DraftPreview } from "./draft-preview";
 
 type ChatRow = {
   id: string;
@@ -133,7 +134,9 @@ async function ChatList({ lang, t }: { lang: Locale; t: Dictionary }) {
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <bdi className={`truncate text-[13px] leading-[1.1rem] ${c.unread ? "text-foreground" : "text-muted"}`}>
-                        {preview(c)}
+                        <DraftPreview userId={user.id} conversationId={c.id} label={t.chats.draft}>
+                          {preview(c)}
+                        </DraftPreview>
                       </bdi>
                       {c.unread && <span className="size-2 shrink-0 rounded-full bg-(--brand)" aria-hidden="true" />}
                     </div>

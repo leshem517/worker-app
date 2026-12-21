@@ -3,6 +3,7 @@
 import { Icon } from "@/components/icon";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { clearDrafts } from "@/lib/drafts";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { deleteAccount } from "./actions";
 
@@ -24,6 +25,7 @@ export function DeleteAccount({ lang, t }: { lang: string; t: Dictionary["accoun
     }
     // Forget the sign-in on this phone, then start clean.
     await createClient().auth.signOut({ scope: "local" }).catch(() => {});
+    clearDrafts();
     window.location.replace(`/${lang}/language`);
   }
 

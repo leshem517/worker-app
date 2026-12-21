@@ -3,6 +3,7 @@
 import { Icon, IconTile } from "@/components/icon";
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { readDraft, useDraft, writeDraft } from "@/lib/drafts";
 import { shrinkImage } from "@/lib/image";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { addressFromPoint } from "../../my-info/addresses/actions";
@@ -38,6 +39,7 @@ type ContactsApi = { select(props: string[], opts: { multiple: boolean }): Promi
 type Props = {
   lang: string;
   t: Dictionary["chats"];
+  userId: string;
   conversationId: string;
   onSent: (message: ChatMessage) => void;
   onTranscribed: (id: string, body: string) => void;
@@ -69,8 +71,10 @@ function SendIcon() {
 }
 
 /** The bottom bar: type a message, attach something, or record a voice message. */
-export function Composer({ lang, t, conversationId, onSent, onTranscribed }: Props) {
-  const [draft, setDraft] = useState("");
+export function Composer({ lang, t, userId, conversationId, onSent, onTranscribed }: Props) {
+  // Kept on the phone, so an unsent message is still here on return.
+  const draft = useDraft(userId, conversationId);
+  const setDraft = (text: string) => writeDraft(userId, conversationId, text);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -124,7 +128,8 @@ export function Composer({ lang, t, conversationId, onSent, onTranscribed }: Pro
     setError(null);
     const sent = await insertMessage({ kind: "text", body });
     setBusy(false);
-    if (sent) setDraft("");
+    // Unless something else was typed while it was being sent.
+    if (sent && readDraft(userId, conversationId).trim() === body) setDraft("");
   }
 
   async function sendPhoto(e: React.ChangeEvent<HTMLInputElement>) {
