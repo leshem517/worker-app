@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { LogoMark } from "@/components/logo";
+import { CHATS_OPEN } from "@/lib/features";
 import { LoginForm } from "./login-form";
 
 export default async function LoginPage({ params }: PageProps<"/[lang]/login">) {
@@ -17,7 +18,7 @@ export default async function LoginPage({ params }: PageProps<"/[lang]/login">) 
         <span className="mx-auto mb-2"><LogoMark size={72} /></span>
         <p className="text-sm font-semibold text-brand">{t.app.name}</p>
         <h1 className="text-3xl font-bold">{t.login.title}</h1>
-        <p className="text-muted">{t.app.tagline}</p>
+        <p className="text-muted">{CHATS_OPEN ? t.app.tagline : t.myInfo.intro}</p>
       </div>
 
       <Suspense>

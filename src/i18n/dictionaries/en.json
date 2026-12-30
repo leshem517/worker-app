@@ -185,7 +185,8 @@
     "pinned": "Pinned message",
     "photo": "Photo",
     "voice": "Voice message",
-    "actionError": "That didn't work. Please try again."
+    "actionError": "That didn't work. Please try again.",
+    "soonHint": "Here you'll meet people from your country and near your work. We're still building it."
   },
   "safety": {
     "report": "Report",

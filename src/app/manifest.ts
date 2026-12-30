@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "WorkerApp",
     short_name: "WorkerApp",
-    description: "Chat and personal info for workers in Israel, in your language",
+    description: "Important information for workers in Israel, in your language",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

@@ -10,6 +10,7 @@ import { CityPicker } from "@/components/city-picker";
 import { cityName, countryName, countryOptions } from "@/lib/places";
 import { Avatar } from "@/components/avatar";
 import { JoinButton } from "@/components/join-button";
+import { COMMUNITIES_OPEN } from "@/lib/features";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -18,6 +19,19 @@ export default async function CommunitiesPage({ params, searchParams }: PageProp
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const t = await getDictionary(lang);
+
+  if (!COMMUNITIES_OPEN) {
+    return (
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-8 py-12 text-center">
+        <span className="flex size-24 items-center justify-center rounded-full bg-fan text-5xl text-brand shadow-soft">
+          <Icon name="community" />
+        </span>
+        <h1 className="text-3xl font-bold">{t.nav.communities}</h1>
+        <p className="rounded-full bg-brand-soft px-5 py-2 text-lg font-bold text-brand">{t.compare.soon}</p>
+        <p className="text-muted">{t.groups.soonHint}</p>
+      </main>
+    );
+  }
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col pb-4">

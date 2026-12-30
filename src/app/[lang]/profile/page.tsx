@@ -13,6 +13,7 @@ import { Fold, Group, ROW, RowBody } from "./rows";
 import { OnlineSwitch, PhotoChoice } from "./settings";
 import { Icon, type IconName } from "@/components/icon";
 import { createClient } from "@/lib/supabase/server";
+import { CHATS_OPEN } from "@/lib/features";
 import { SignOutButton } from "../sign-out-button";
 
 // Create or edit your profile. New users land here right after signing in.
@@ -81,7 +82,7 @@ async function ProfileLoader({
       <>
         <div className="flex flex-col gap-2 text-center">
           <h1 className="text-3xl font-bold">{t.profile.titleNew}</h1>
-          <p className="text-muted">{t.profile.intro}</p>
+          {CHATS_OPEN && <p className="text-muted">{t.profile.intro}</p>}
         </div>
         {form}
         <SignOutButton lang={lang} className="min-h-11 text-muted">
@@ -115,12 +116,16 @@ async function ProfileLoader({
           {form}
         </Fold>
       </Group>
-      <Group title={t.me.privacy}>
-        <OnlineSwitch initial={presence?.show_online !== false} me={t.me} />
-      </Group>
-      <Group title={t.me.photos}>
-        <PhotoChoice me={t.me} />
-      </Group>
+      {CHATS_OPEN && (
+        <>
+          <Group title={t.me.privacy}>
+            <OnlineSwitch initial={presence?.show_online !== false} me={t.me} />
+          </Group>
+          <Group title={t.me.photos}>
+            <PhotoChoice me={t.me} />
+          </Group>
+        </>
+      )}
       <Group title={t.me.account}>
         {signedInAs && (
           <div className={ROW}>

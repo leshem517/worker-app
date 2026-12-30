@@ -5,6 +5,7 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { DOC_BUCKET } from "@/lib/documents";
 import { MEDIA_BUCKET } from "../../chat/[id]/types";
+import { CHATS_OPEN } from "@/lib/features";
 import type { Dictionary } from "@/i18n/dictionaries";
 
 type Chat = { id: string; type: string; name: string | null; other_name: string | null };
@@ -149,14 +150,14 @@ export function ShareDocument({
             >
               <span className="text-2xl"><Icon name="smartphone" /></span> {t.shareOut}
             </button>
-            <button
+            {CHATS_OPEN && <button
               type="button"
               disabled={busy}
               onClick={loadChats}
               className="flex min-h-14 items-center gap-3 rounded-2xl bg-surface px-4 text-start font-semibold disabled:opacity-50"
             >
               <span className="text-2xl"><Icon name="chat" /></span> {t.shareInApp}
-            </button>
+            </button>}
             {chats && (
               <div className="flex flex-col gap-1 pt-1">
                 <span className="text-sm text-muted">{chats.length ? t.chooseChat : t.noChats}</span>

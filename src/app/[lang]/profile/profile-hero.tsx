@@ -6,6 +6,7 @@ import { Avatar } from "@/components/avatar";
 import { Icon, type IconName } from "@/components/icon";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { shrinkImage } from "@/lib/image";
+import { CHATS_OPEN } from "@/lib/features";
 import { STATUS_MAX, STATUS_PRESETS, presetValue, readStatus, type StatusPreset } from "@/lib/status";
 import { createClient } from "@/lib/supabase/client";
 import { uploadAvatar } from "./upload-avatar";
@@ -86,7 +87,7 @@ export function ProfileHero({ t, me, userId, name, avatarUrl, status: saved, fac
         <bdi>{name}</bdi>
       </h1>
 
-      <button
+      {CHATS_OPEN && <button
         type="button"
         onClick={() => {
           setDraft(shown && !shown.icon ? shown.text : "");
@@ -107,7 +108,7 @@ export function ProfileHero({ t, me, userId, name, avatarUrl, status: saved, fac
             {me.statusAdd}
           </span>
         )}
-      </button>
+      </button>}
 
       {error && (
         <p role="alert" className="rounded-xl bg-red-50 px-4 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">

@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { CHATS_OPEN, HOME_PATH } from "@/lib/features";
 import { defaultLocale, isLocale, LOCALE_COOKIE, locales, type Locale } from "@/i18n/config";
 
 // Language from the browser settings, or English.
@@ -11,6 +12,8 @@ function browserLocale(request: NextRequest): Locale {
   }
   return defaultLocale;
 }
+
+const CHAT_PAGES = /^\/[a-z]{2}(\/|\/(chat|new|join|add)(\/.*)?)?$/;
 
 // Keeps the Supabase sign-in fresh on every page load
 // (see https://supabase.com/docs/guides/auth/server-side/nextjs).
@@ -60,6 +63,14 @@ export async function proxy(request: NextRequest) {
       saved && isLocale(saved) ? `/${saved}${rest}`
       : rest ? `/${browserLocale(request)}${rest}`
       : `/${browserLocale(request)}/language`;
+    return NextResponse.redirect(request.nextUrl);
+  }
+
+  // While chats are closed, their screens (the chat list is the home page)
+  // and links to them lead to the first open screen.
+  if (!CHATS_OPEN && CHAT_PAGES.test(pathname)) {
+    request.nextUrl.pathname = `/${current}${HOME_PATH}`;
+    request.nextUrl.search = "";
     return NextResponse.redirect(request.nextUrl);
   }
 

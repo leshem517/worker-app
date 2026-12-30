@@ -1,7 +1,8 @@
 import { Icon, IconTile, type IconName } from "@/components/icon";
 import { Suspense } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { CHATS_OPEN } from "@/lib/features";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { getCurrentUserAndProfile } from "@/lib/profile";
@@ -21,7 +22,12 @@ export default async function MyInfoPage({ params }: PageProps<"/[lang]/my-info"
     <>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-5 pt-6 pb-4">
         <div className="bg-fan rounded-[2rem] p-6 shadow-soft">
-          <h1 className="text-2xl font-bold"><Icon name="myInfo" lead />{m.title}</h1>
+          <div className="flex items-start justify-between gap-3">
+            <h1 className="text-2xl font-bold"><Icon name="myInfo" lead />{m.title}</h1>
+            <Suspense fallback={null}>
+              <Entrance lang={lang} />
+            </Suspense>
+          </div>
           <p className="mt-1 text-foreground/70">{m.intro}</p>
         </div>
         <Suspense fallback={null}>
@@ -60,6 +66,27 @@ export default async function MyInfoPage({ params }: PageProps<"/[lang]/my-info"
         </Suspense>
       </main>
     </>
+  );
+}
+
+// While chats are closed this is the first screen, so it does what the chat
+// list did: signing in, then a profile, and the staff's way to their screen.
+async function Entrance({ lang }: { lang: Locale }) {
+  if (CHATS_OPEN) return null;
+  const { user, profile } = await getCurrentUserAndProfile();
+  if (!user) redirect(`/${lang}/login`);
+  if (!profile) redirect(`/${lang}/profile`);
+  const { data: isStaff } = await (await createClient()).rpc("is_staff");
+  if (isStaff !== true) return null;
+  return (
+    <Link
+      href="/he/staff"
+      aria-label="מסך ניהול"
+      title="מסך ניהול"
+      className="-m-1 flex size-11 shrink-0 items-center justify-center rounded-full bg-background/75 text-xl"
+    >
+      <Icon name="shield" />
+    </Link>
   );
 }
 

@@ -2,6 +2,7 @@
 
 import { Icon } from "@/components/icon";
 import Link from "next/link";
+import { CHATS_OPEN } from "@/lib/features";
 import { usePathname } from "next/navigation";
 
 type Labels = {
@@ -22,12 +23,9 @@ export function BottomNav({ lang, labels }: { lang: string; labels: Labels }) {
   const path = usePathname();
   if (HIDDEN.test(path)) return null;
   const tabs = [
-    {
-      href: `/${lang}`,
-      icon: "chats" as const,
-      label: labels.chats,
-      active: path === `/${lang}`,
-    },
+    ...(CHATS_OPEN
+      ? [{ href: `/${lang}`, icon: "chats" as const, label: labels.chats, active: path === `/${lang}` }]
+      : []),
     {
       href: `/${lang}/communities`,
       icon: "community" as const,
