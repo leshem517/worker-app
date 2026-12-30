@@ -35,15 +35,18 @@ export default async function MyInfoPage({ params }: PageProps<"/[lang]/my-info"
         </Suspense>
         <ul className="flex flex-col gap-3">
           <li>
+            <Card
+              icon="compare"
+              title={m.compare}
+              hint={m.compareHint}
+              href={`/${lang}/my-info/compare`}
+              badge={{ text: m.soon, tone: "brand" }}
+            />
+          </li>
+          <li>
             <Suspense fallback={<Card icon="passport" title={m.documents} hint={m.documentsHint} href={`/${lang}/my-info/documents`} />}>
               <DocumentsCard lang={lang} t={t} />
             </Suspense>
-          </li>
-          <li>
-            <Card icon="home" title={m.addresses} hint={m.addressesHint} href={`/${lang}/my-info/addresses`} />
-          </li>
-          <li>
-            <Card icon="pin" title={m.nearby} hint={m.nearbyHint} href={`/${lang}/my-info/nearby`} />
           </li>
           <li>
             <Card icon="money" title={m.salary} hint={m.salaryHint} href={`/${lang}/my-info/salary`} />
@@ -52,13 +55,10 @@ export default async function MyInfoPage({ params }: PageProps<"/[lang]/my-info"
             <Card icon="bus" title={m.ravKav} hint={m.ravKavHint} href={`/${lang}/my-info/rav-kav`} />
           </li>
           <li>
-            <Card
-              icon="compare"
-              title={m.compare}
-              hint={m.compareHint}
-              href={`/${lang}/my-info/compare`}
-              badge={{ text: m.soon, tone: "brand" }}
-            />
+            <Card icon="pin" title={m.nearby} hint={m.nearbyHint} href={`/${lang}/my-info/nearby`} />
+          </li>
+          <li>
+            <Card icon="home" title={m.addresses} hint={m.addressesHint} href={`/${lang}/my-info/addresses`} />
           </li>
         </ul>
         <Suspense fallback={null}>
