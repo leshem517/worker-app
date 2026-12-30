@@ -1,9 +1,8 @@
 // The companies in the price comparison. Prices are the companies' own
 // published ones; update them here, and CHECKED with them.
 //
-// The order never depends on the exchange rate: it changes all the time, and
-// Remitly's better rate from ₪1,000 isn't on its public page. What the family
-// gets for ₪1,000 is shown next to it instead (see provider-rates.ts).
+// When every company's rate is known, the order is by what the family gets in
+// the end: the amount, minus every fee, at that company's rate.
 
 /** Off: only staff see the comparison. Turn on after the lawyer's approval. */
 export const COMPARE_OPEN = false;
@@ -64,38 +63,57 @@ export const providers: Provider[] = [
 
 export const providerName = (id: string) => providers.find((p) => p.id === id)?.name ?? id;
 
+/** For ₪1: how much arrives. fee: ₪ for each transfer. */
+export type ProviderRate = { rate: number; fee: number; updated: string };
+/** large: the rate from betterRateFrom in one transfer, when we know it. */
+export type CompanyRates = ProviderRate & { large?: ProviderRate };
+export type ProviderRates = Partial<Record<RateCountry, Partial<Record<ProviderId, CompanyRates>>>>;
+
 export type Answers = {
-  amount: { min: number; max: number }; // ₪ sent home in a month
+  amount: number; // ₪ set aside for home in a month, fees included; 0 = doesn't send
   times: number;
+  to: RateCountry | null; // null: a country without rates
   card: boolean;
   needs: Need[];
 };
 
 export type Result = {
   provider: Provider;
-  account: { min: number; max: number };
+  account: number; // the highest published price, so nobody pays more than shown
   card: number;
   sending: number;
-  total: { min: number; max: number };
+  fees: number; // everything, ₪ a month
+  left: number; // ₪ that are exchanged
+  rate: ProviderRate | null;
+  receives: number | null; // in the family's currency, a month
+  mayGetMore: boolean; // a better rate applies, but the company doesn't publish it
   missing: Need[];
 };
 
-/** What fits best first: what was asked for, then the lower monthly cost. */
-export function rank(answers: Answers, shekelsPerDollar: number): Result[] {
-  const times = answers.amount.max === 0 ? 0 : answers.times;
-  return providers
-    .map((provider) => {
-      const card = answers.card ? provider.card : 0;
-      const sending = times * provider.sendUsd * shekelsPerDollar;
-      const { min, max } = provider.monthly;
-      return {
-        provider,
-        account: provider.monthly,
-        card,
-        sending,
-        total: { min: min + card + sending, max: max + card + sending },
-        missing: answers.needs.filter((n) => !provider.has[n]),
-      };
-    })
-    .sort((a, b) => a.missing.length - b.missing.length || a.total.min + a.total.max - b.total.min - b.total.max);
+export function compare(answers: Answers, rates: ProviderRates, shekelsPerDollar: number): Result[] {
+  const { amount, to } = answers;
+  const times = amount > 0 ? answers.times : 0;
+  const results = providers.map((provider): Result => {
+    const known = times && to ? rates[to]?.[provider.id] : undefined;
+    const large = times > 0 && !!provider.betterRateFrom && amount / times >= provider.betterRateFrom;
+    const rate = (large && known?.large) || known || null;
+    const card = answers.card ? provider.card : 0;
+    const sending = times * (rate ? rate.fee : provider.sendUsd * shekelsPerDollar);
+    const fees = provider.monthly.max + card + sending;
+    const left = Math.max(0, amount - fees);
+    return {
+      provider,
+      account: provider.monthly.max,
+      card,
+      sending,
+      fees,
+      left,
+      rate,
+      receives: rate ? left * rate.rate : null,
+      mayGetMore: large && !!known && !known.large,
+      missing: answers.needs.filter((n) => !provider.has[n]),
+    };
+  });
+  if (results.every((r) => r.receives !== null)) return results.sort((a, b) => b.receives! - a.receives!);
+  return results.sort((a, b) => a.missing.length - b.missing.length || a.fees - b.fees);
 }

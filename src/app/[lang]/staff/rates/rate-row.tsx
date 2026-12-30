@@ -8,12 +8,14 @@ import { createClient } from "@/lib/supabase/client";
 const number = (text: string) => (text.trim() === "" ? NaN : Number(text.trim().replace(/,/g, "")));
 
 export function RateRow({
+  provider,
   country,
   name,
   currency,
   market,
   saved,
 }: {
+  provider: string;
   country: string;
   name: string;
   currency: string;
@@ -36,7 +38,7 @@ export function RateRow({
       return setMessage({ ok: false, text: `השער רחוק מדי משער השוק (${market.toFixed(2)}). בדקו את המספר.` });
     }
     setBusy(true);
-    const { error } = await createClient().rpc("set_provider_rate", { p_provider: "neema", p_country: country, p_rate: r, p_fee: f });
+    const { error } = await createClient().rpc("set_provider_rate", { p_provider: provider, p_country: country, p_rate: r, p_fee: f });
     setBusy(false);
     if (error) console.error("rate save failed:", error.message);
     setMessage(error ? { ok: false, text: "זה לא נשמר. נסו שוב." } : { ok: true, text: "נשמר" });

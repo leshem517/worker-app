@@ -2,11 +2,7 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getRates } from "@/lib/rates";
-import { RATE_COUNTRIES, type ProviderId, type RateCountry } from "@/lib/offers";
-
-/** For ₪1: how much arrives. fee: ₪ taken from the amount sent. */
-export type ProviderRate = { rate: number; fee: number; updated: string };
-export type ProviderRates = Partial<Record<RateCountry, Partial<Record<ProviderId, ProviderRate>>>>;
+import { RATE_COUNTRIES, type ProviderRate, type ProviderRates, type RateCountry } from "@/lib/offers";
 
 const DAYS_SHOWN = 2;
 
@@ -45,19 +41,25 @@ export async function getProviderRates(): Promise<ProviderRates> {
     Promise.all(countries.map(remitlyRate)),
     supabase
       .from("provider_rates")
-      .select("country, rate, fee, updated_at")
-      .eq("provider", "neema")
+      .select("provider, country, rate, fee, updated_at")
       .gte("updated_at", new Date(Date.now() - DAYS_SHOWN * 86_400_000).toISOString()),
   ]);
   if (error) console.error("provider rates failed:", error.message);
   const out: ProviderRates = {};
   countries.forEach((country, i) => {
     const real = market?.perShekel[RATE_COUNTRIES[country].currency];
-    const row = typed?.find((r) => r.country === country);
-    const neema = row && { rate: Number(row.rate), fee: Number(row.fee), updated: row.updated_at as string };
+    const byHand = (provider: string): ProviderRate | undefined => {
+      const row = typed?.find((r) => r.country === country && r.provider === provider);
+      if (!row || !plausible(Number(row.rate), real)) return undefined;
+      return { rate: Number(row.rate), fee: Number(row.fee), updated: row.updated_at as string };
+    };
+    const everyday = remitly[i];
+    const neema = byHand("neema");
     out[country] = {
-      ...(remitly[i] && plausible(remitly[i].rate, real) ? { remitly: remitly[i] } : {}),
-      ...(neema && plausible(neema.rate, real) ? { neema } : {}),
+      // Remitly's page has only the rate for small transfers; staff can add
+      // the better one, for ₪1,000 or more, from its app.
+      ...(everyday && plausible(everyday.rate, real) ? { remitly: { ...everyday, large: byHand("remitly") } } : {}),
+      ...(neema ? { neema } : {}),
     };
   });
   return out;

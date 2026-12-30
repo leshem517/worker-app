@@ -176,7 +176,7 @@ async function Staff() {
         <Icon name="next" />
       </Link>
       <Link href="/he/staff/rates" className="mx-4 mt-2 flex min-h-12 items-center justify-between rounded-2xl bg-surface px-4 font-semibold shadow-soft">
-        <span><Icon name="rates" lead />שערי ההמרה של נימה</span>
+        <span><Icon name="rates" lead />שערי ההמרה (השוואת מחירים)</span>
         <Icon name="next" />
       </Link>
 
