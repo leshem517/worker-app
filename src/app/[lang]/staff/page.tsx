@@ -171,6 +171,14 @@ async function Staff() {
         </Link>
         <h1 className="text-lg font-semibold"><Icon name="shield" lead />מסך ניהול – דיווחים פתוחים ({reports.length})</h1>
       </header>
+      <Link href="/he/staff/leads" className="mx-4 mt-4 flex min-h-12 items-center justify-between rounded-2xl bg-surface px-4 font-semibold shadow-soft">
+        <span><Icon name="contact" lead />רוצים להצטרף לספק (השוואת מחירים)</span>
+        <Icon name="next" />
+      </Link>
+      <Link href="/he/staff/rates" className="mx-4 mt-2 flex min-h-12 items-center justify-between rounded-2xl bg-surface px-4 font-semibold shadow-soft">
+        <span><Icon name="rates" lead />שערי ההמרה של נימה</span>
+        <Icon name="next" />
+      </Link>
 
       {reports.length === 0 ? (
         <p className="px-4 py-12 text-center text-muted">אין דיווחים פתוחים.</p>

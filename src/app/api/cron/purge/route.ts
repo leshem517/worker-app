@@ -2,11 +2,15 @@ import { connection, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Runs once a day (see vercel.json): erases deleted messages that were kept
-// for staff for 90 days. Safe to call at any time: it only ever removes
+// for staff for 90 days, and price-comparison requests 90 days after they were
+// passed on. Safe to call at any time: it only ever removes
 // content that is already past its date, and it returns no details.
 export async function GET() {
   await connection();
   const admin = createAdminClient();
+
+  const { error: leadsError } = await admin.rpc("purge_leads");
+  if (leadsError) console.error("purge: leads failed", leadsError.message);
 
   const { data, error } = await admin.rpc("expired_archive");
   if (error) {
