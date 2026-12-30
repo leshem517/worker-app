@@ -16,16 +16,19 @@ export function JoinRequest({
   provider,
   providerName,
   person,
-  alreadyAsked,
+  asked,
+  onAsked,
+  onClose,
 }: {
   lang: Locale;
   t: Dictionary["offers"];
   provider: string;
   providerName: string;
   person: { id: string; name: string; phone: string };
-  alreadyAsked: boolean;
+  asked: boolean;
+  onAsked: (asked: boolean) => void;
+  onClose: () => void;
 }) {
-  const [step, setStep] = useState<"button" | "form" | "done">(alreadyAsked ? "done" : "button");
   const [name, setName] = useState(person.name);
   const [phone, setPhone] = useState(person.phone);
   const [time, setTime] = useState<(typeof TIMES)[number]>("morning");
@@ -54,7 +57,7 @@ export function JoinRequest({
       setError(t.error);
       return;
     }
-    setStep("done");
+    onAsked(true);
   }
 
   async function cancel() {
@@ -69,14 +72,15 @@ export function JoinRequest({
       return;
     }
     setAgreed(false);
-    setStep("button");
+    onAsked(false);
+    onClose();
   }
 
   const problem = error && (
     <p role="alert" className="rounded-xl bg-red-50 px-4 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">{error}</p>
   );
 
-  if (step === "done") {
+  if (asked) {
     return (
       <div role="status" className="flex flex-col gap-1 rounded-2xl bg-brand-soft p-4">
         <p className="font-bold"><Icon name="checkCircle" lead />{t.done}</p>
@@ -88,19 +92,12 @@ export function JoinRequest({
       </div>
     );
   }
-  if (step === "button") {
-    return (
-      <button type="button" onClick={() => setStep("form")} className="min-h-12 rounded-2xl bg-brand font-semibold text-white">
-        {t.join}
-      </button>
-    );
-  }
   const input = "min-h-12 w-full rounded-2xl border border-line bg-background px-4 outline-none focus:border-brand";
   return (
-    <form onSubmit={send} noValidate className="flex flex-col gap-3 rounded-2xl border border-line p-3">
+    <form onSubmit={send} noValidate className="flex flex-col gap-3 rounded-3xl bg-surface p-4 shadow-soft">
       <div className="flex items-center justify-between gap-2">
         <h4 className="font-bold">{fill(t.formTitle)}</h4>
-        <button type="button" onClick={() => setStep("button")} aria-label={t.close} className="flex size-11 shrink-0 items-center justify-center rounded-full">
+        <button type="button" onClick={onClose} aria-label={t.close} className="flex size-11 shrink-0 items-center justify-center rounded-full">
           <Icon name="close" />
         </button>
       </div>

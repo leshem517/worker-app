@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getRates } from "@/lib/rates";
-import { RATE_COUNTRIES, type ProviderRate, type ProviderRates, type RateCountry } from "@/lib/offers";
+import { NEEMA_READING, RATE_COUNTRIES, type ProviderRate, type ProviderRates, type RateCountry } from "@/lib/offers";
 
 const DAYS_SHOWN = 2;
 
@@ -32,6 +32,16 @@ async function remitlyRate(country: RateCountry): Promise<ProviderRate | null> {
   }
 }
 
+// The reading itself on its own day, and an estimate from it after that.
+function neemaFromReading(country: RateCountry, market: number | undefined): ProviderRate | undefined {
+  const { rate, fee, market: then } = NEEMA_READING.rates[country];
+  const readAt = new Date(`${NEEMA_READING.day}T12:00:00+02:00`);
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" });
+  if (today === NEEMA_READING.day) return { rate, fee, updated: readAt.toISOString() };
+  if (!market || Date.now() - readAt.getTime() > NEEMA_READING.goodForDays * 86_400_000) return undefined;
+  return { rate: (market * rate) / then, fee, updated: new Date().toISOString(), estimated: true };
+}
+
 /** Every rate that is fresh and makes sense. */
 export async function getProviderRates(): Promise<ProviderRates> {
   const countries = Object.keys(RATE_COUNTRIES) as RateCountry[];
@@ -54,7 +64,7 @@ export async function getProviderRates(): Promise<ProviderRates> {
       return { rate: Number(row.rate), fee: Number(row.fee), updated: row.updated_at as string };
     };
     const everyday = remitly[i];
-    const neema = byHand("neema");
+    const neema = byHand("neema") ?? neemaFromReading(country, real);
     out[country] = {
       // Remitly's page has only the rate for small transfers; staff can add
       // the better one, for ₪1,000 or more, from its app.

@@ -515,15 +515,12 @@
     "change": "Change answers",
     "private": "Your answers stay on this phone. We don't save them.",
     "results": "Offers for you",
-    "sortedBy": "First: what has what you asked for. Then: the lower fees each month.",
-    "best": "Best match for your answers",
     "perMonth": "a month",
     "account": "Account",
     "card": "Card",
     "sending": "Sending home × {n}",
     "included": "Included",
     "free": "Free",
-    "about": "About",
     "rateNote": "Rates change all the time. Before you send, check in both apps how much your family will get.",
     "missing": "The company doesn't mention: {x}",
     "factCash": "Places to deposit cash",
@@ -589,8 +586,12 @@
     "cheaper": "{x} costs {n} less a month",
     "cantTotal": "We don't have a rate for {x} today, so we can't show who gives more. Check the rate in the company's app.",
     "mayGetMore": "{x} gives a better rate from {n} in one transfer, but doesn't publish it. Your family may get more than we show, so check in the app before you choose.",
-    "bestTotal": "Most money for your family",
-    "sortedByTotal": "First: the company where your family gets more, after all fees.",
-    "winsPublished": "By the published rates, with {x} your family gets {n} more a month"
+    "bestTotal": "More for your family",
+    "winsPublished": "By the published rates, with {x} your family gets {n} more a month",
+    "howCounted": "How we worked it out",
+    "moreDetails": "More details",
+    "sent": "Details sent",
+    "bestFees": "Lower fees",
+    "estimated": "≈ means an estimate for today, from the last rate we checked."
   }
 }

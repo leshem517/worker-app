@@ -58,7 +58,7 @@ async function Rates() {
         <h1 className="text-lg font-semibold"><Icon name="rates" lead />שערי ההמרה</h1>
       </header>
       <div className="flex flex-col gap-4 p-4">
-        <p className="text-sm text-muted">העובדים רואים כל שער יומיים מהעדכון, ואז הוא מוסתר.</p>
+        <p className="text-sm text-muted">שער שמקלידים כאן מוצג יומיים. אחרי זה, אצל נימה מוצגת הערכה לפי הקריאה האחרונה ושער השוק.</p>
         <h2 className="text-lg font-bold">נימה</h2>
         <p>
           פתחו את{" "}

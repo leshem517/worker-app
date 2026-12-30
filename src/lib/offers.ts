@@ -64,7 +64,27 @@ export const providers: Provider[] = [
 export const providerName = (id: string) => providers.find((p) => p.id === id)?.name ?? id;
 
 /** For ₪1: how much arrives. fee: ₪ for each transfer. */
-export type ProviderRate = { rate: number; fee: number; updated: string };
+export type ProviderRate = {
+  rate: number;
+  fee: number;
+  updated: string;
+  estimated?: boolean; // worked out from an earlier reading and today's market
+};
+
+// Neema's website doesn't let our server read its calculator, so this is a
+// reading made by hand (bank account; the same rate for ₪1,000 and ₪3,000).
+// market: the market rate that day. A company keeps about the same distance
+// from the market, so for a while later days can be estimated from it.
+export const NEEMA_READING = {
+  day: "2026-12-30",
+  goodForDays: 30,
+  rates: {
+    IN: { rate: 27.961, fee: 13.36, market: 28.225234 },
+    TH: { rate: 10.06, fee: 13.44, market: 10.241259 },
+    LK: { rate: 99.598, fee: 13.42, market: 98.90446 },
+    PH: { rate: 19.161, fee: 13.36, market: 19.387042 },
+  } satisfies Record<RateCountry, { rate: number; fee: number; market: number }>,
+};
 /** large: the rate from betterRateFrom in one transfer, when we know it. */
 export type CompanyRates = ProviderRate & { large?: ProviderRate };
 export type ProviderRates = Partial<Record<RateCountry, Partial<Record<ProviderId, CompanyRates>>>>;
